@@ -31,15 +31,21 @@ Einmalige Einrichtung, etwa 20 Minuten. Alles läuft im Browser auf deinem MacBo
 
 Die Werte in `config.js` sind nicht geheim. Geschützt werden die Daten durch die Regeln aus Schritt 1.
 
-## Schritt 3: Online stellen
+## Schritt 3: Online stellen (GitHub Pages)
 
-Am einfachsten mit **Netlify Drop**:
+Die Tafel liegt im Repository https://github.com/jrubbbert-lab/klassentafel und ist über **GitHub Pages** online:
 
-1. Öffne https://app.netlify.com/drop und lege ein kostenloses Konto an.
-2. Ziehe den ganzen Ordner (mit `index.html` und `config.js`) auf die Seite.
-3. Du bekommst eine Adresse wie `https://klassentafel-xyz.netlify.app`. Unter „Site settings“ kannst du den Namen ändern.
+**https://jrubbbert-lab.github.io/klassentafel/**
 
-Bei Änderungen ziehst du den Ordner einfach erneut hinein.
+Ohne `config.js` läuft sie dort im Demo-Modus (nichts wird gespeichert). So kommt deine `config.js` dazu:
+
+1. Öffne das Repository auf GitHub → „Add file“ → „Upload files“.
+2. Ziehe deine `config.js` hinein → „Commit changes“.
+3. Nach etwa einer Minute ist die Seite aktualisiert.
+
+Achtung: Das Repository ist öffentlich. Die Firebase-Werte sind nicht geheim, aber deine Lehrer-E-Mail steht dann sichtbar in `config.js`.
+
+Bei Änderungen an der App lädt Claude die neue `index.html` direkt ins Repository.
 
 ## Schritt 4: Im Unterricht nutzen
 
