@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Hier deine Lehrer-E-Mail eintragen (gleiche Adresse wie in config.js)
+    function isTeacher() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.email == 'deine.adresse@schule.de';
+    }
+    function signedIn() { return request.auth != null; }
+
+    match /classes/{classId} {
+      // Klassen und Stundenplan: alle mit QR-Link lesen, nur die Lehrkraft schreibt
+      allow read: if signedIn();
+      allow write: if isTeacher();
+
+      // Tafel-Inhalte: Schüler legen eigene Striche, Formen, Texte und Dokumente an,
+      // ändern und löschen nur ihre eigenen; die Lehrkraft darf alles
+      match /items/{itemId} {
+        allow read: if signedIn();
+        allow create: if isTeacher() || (signedIn()
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.kind in ['stroke', 'line', 'arrow', 'rect', 'ellipse', 'triangle', 'text', 'image']
+          && request.resource.data.keys().hasOnly(['kind', 'pts', 'color', 'w', 'hl', 'by', 'ts',
+               'x', 'y', 'x1', 'y1', 'x2', 'y2', 'dx', 'dy', 'text', 'size', 'src', 'iw', 'ih',
+               'pr', 'pen', 'fill', 'font', 'b', 'i', 'u', 'align', 'bg']));
+        allow update: if isTeacher()
+          || (signedIn() && resource.data.by == request.auth.uid && request.resource.data.by == request.auth.uid);
+        allow delete: if isTeacher() || (signedIn() && resource.data.by == request.auth.uid);
+      }
+
+      // Stundenprotokolle: nur für die Lehrkraft
+      match /sessions/{sessionId} {
+        allow read, write: if isTeacher();
+      }
+    }
+  }
+}
