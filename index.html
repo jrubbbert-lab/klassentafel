@@ -127,6 +127,11 @@ input[type=file]{display:none}
     <p class="muted">Lege unten eine Lerngruppe an, am besten wie im Stundenplan, z. B. „HBG12c – PK“.</p>
   </section>
 
+  <section id="v-nostu" class="panel empty" hidden>
+    <h2>Tafel nicht gefunden</h2>
+    <p class="muted" id="nostuMsg">Diese Tafel gibt es nicht oder nicht mehr. Bitte scanne den QR-Code erneut oder frag deine Lehrkraft.</p>
+  </section>
+
   <section id="v-board" hidden>
     <div class="tools" id="tools">
       <div class="row">
@@ -1006,6 +1011,7 @@ document.querySelectorAll("#views button").forEach(b => b.addEventListener("clic
 function go(v){
   view = v; const has = !!cls();
   $("#v-empty").hidden = has || student;
+  $("#v-nostu").hidden = has || !student || !started;
   ["board","prep","qr","post"].forEach(k => $("#v-" + k).hidden = !has || k !== v);
   $("#views").hidden = !has || student;
   document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
@@ -1054,7 +1060,12 @@ function showLogin(){ ["empty","board","prep","qr","post"].forEach(k => $("#v-" 
 function start(){
   const want = route(); syncTools(); syncUndo(); renderHead();
   const cfg = window.KLASSENTAFEL_CONFIG;
-  if (!cfg || !window.firebase){ $("#status").textContent = "Demo-Modus: nichts wird gespeichert"; return boot(want); }
+  if (!cfg || !window.firebase){
+    $("#status").textContent = "Demo-Modus: nichts wird gespeichert";
+    // Im Demo-Modus liegen die Daten nur im Browser der Lehrkraft, Schülergeräte sehen deshalb nichts
+    $("#nostuMsg").textContent = "Die Tafel läuft noch im Demo-Modus. Dann bleiben alle Inhalte auf dem Gerät der Lehrkraft und werden nicht geteilt. Geteilt wird erst, wenn die Lehrkraft Firebase eingerichtet hat (config.js).";
+    return boot(want);
+  }
   firebase.initializeApp(cfg.firebase);
   const auth = firebase.auth(); db = firebase.firestore();
   const isTeacher = u => !!u && !u.isAnonymous && (u.email || "").toLowerCase() === String(cfg.lehrerEmail || "").toLowerCase();
