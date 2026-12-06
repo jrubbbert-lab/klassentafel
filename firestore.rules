@@ -23,7 +23,7 @@ service cloud.firestore {
           && request.resource.data.kind in ['stroke', 'line', 'arrow', 'rect', 'ellipse', 'triangle', 'text', 'image']
           && request.resource.data.keys().hasOnly(['kind', 'pts', 'color', 'w', 'hl', 'by', 'ts',
                'x', 'y', 'x1', 'y1', 'x2', 'y2', 'dx', 'dy', 'text', 'size', 'src', 'iw', 'ih',
-               'pr', 'pen', 'fill', 'font', 'b', 'i', 'u', 'align', 'bg']));
+               'pr', 'pen', 'fill', 'font', 'b', 'i', 'u', 'align', 'bg', 'num', 'emo', 'note']));
         allow update: if isTeacher()
           || (signedIn() && resource.data.by == request.auth.uid && request.resource.data.by == request.auth.uid);
         allow delete: if isTeacher() || (signedIn() && resource.data.by == request.auth.uid);

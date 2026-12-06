@@ -7,19 +7,19 @@
 <style>
 /* Aufbau: oben Lerngruppe (Dropdown) und Ansichten, darunter zwei Werkzeugzeilen wie in Goodnotes
    (Werkzeuge + Optionen des aktiven Werkzeugs) und die Tafel als unendliche, zoombare SVG-Fläche. */
-:root{--bg:#ffffff;--ink:#1f2622;--mut:#66706b;--line:#e2e6e4;--panel:#fafbfa;--hov:#eef2f0;--acc:#2A473B;--red:#b4321b;
+:root{--bg:#ffffff;--ink:#1f2622;--mut:#66706b;--line:#e2e6e4;--panel:#fafbfa;--hov:#eef2f0;--acc:#2A473B;--red:#b4321b;--page:#e4e9e6;--frame:#7f8c86;
   --ui:Calibri,Carlito,Arial,Helvetica,sans-serif;--title:Cambria,Georgia,"Times New Roman",serif}
 /* PEBK-Design, ruhig: Weiß und Grautöne, nur eine Akzentfarbe (PEBK-Dunkelgrün #2A473B) für Aktives und Wichtiges */
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip}
+body{background:var(--page);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip}
 .wrap{padding-left:max(2vw,12px,env(safe-area-inset-left,0px));padding-right:max(2vw,12px,env(safe-area-inset-right,0px))}
-header{margin:0 0 12px;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-bottom:1px solid var(--line)}
+header{margin:0 0 12px;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-bottom:1px solid #cdd5d1}
 header .logo{display:flex;align-items:center}
 header .logo img{height:30px;width:auto;display:block}
 h1{color:var(--acc)}
-nav.views{border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px!important}
+nav.views{background:#fff;border:1px solid #cdd5d1;border-radius:10px;padding:3px;gap:2px!important}
 nav.views button{background:transparent;color:var(--mut);border-color:transparent;min-height:32px;padding:7px 12px}
 nav.views button:hover{background:var(--hov);border-color:transparent}
 nav.views button.on{background:var(--acc);color:#fff}
@@ -38,6 +38,12 @@ button.danger:hover{color:var(--red)!important}
 .more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.08);padding:6px;display:grid;gap:2px;min-width:220px}
 .more .menu > *{justify-content:flex-start;width:100%}
 .more .menu .chk{padding:8px 11px}
+.ann .menu{left:0;right:auto;min-width:min(640px,92vw)}
+.mrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px}
+.mrow .lbl{min-width:84px}
+.mrow input[type=number]{width:64px;font:16px var(--ui);padding:8px;border:1px solid var(--line);border-radius:8px}
+.mrow input[data-ann=note]{flex:1;min-width:200px;padding:8px 10px}
+.tools button.emo{font-size:20px;padding:4px 6px;min-width:38px;justify-content:center}
 h1{font:700 24px/1.1 var(--title);margin:0}
 h2{font:700 22px/1.2 var(--title);margin:0 0 10px}
 .sp{flex:1}
@@ -51,7 +57,7 @@ button:disabled{opacity:.4;cursor:default}
 select{font:600 15px var(--ui);min-height:38px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);color:var(--ink)}
 #classSel{font-size:16px;min-height:42px;min-width:190px}
 nav.views{display:flex;gap:6px;flex-wrap:wrap}
-.tools{background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 0 0}
+.tools{background:#fff;border:2px solid var(--frame);border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 8px}
 .row+.row{border-top:1px solid var(--line);min-height:52px}
 .grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding-right:8px;border-right:1px solid var(--line)}
@@ -62,7 +68,7 @@ nav.views{display:flex;gap:6px;flex-wrap:wrap}
 input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
 input[type=range]{width:110px;accent-color:var(--acc)}
 .icon{min-width:38px;justify-content:center}
-.board{position:relative;height:max(480px,calc(100svh - 200px));border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow:hidden;background:#fff}
+.board{position:relative;height:max(480px,calc(100svh - 210px));border:2px solid var(--frame);border-top:0;border-radius:0 0 12px 12px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(20,30,25,.12)}
 .board svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .head{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 20px 18px;pointer-events:none;background:linear-gradient(#fff 70%,rgba(255,255,255,0))}
 .head .topic{font:700 clamp(22px,2.6vw,32px)/1.15 var(--title);color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;overflow-wrap:anywhere}
@@ -71,7 +77,7 @@ input[type=range]{width:110px;accent-color:var(--acc)}
 .zoom button{min-height:34px;padding:6px 10px}
 #laser path{transition:opacity .7s}
 #ed{position:absolute;border:1px dashed var(--acc);background:rgba(255,255,255,.55);resize:none;overflow:hidden;padding:0;margin:0;line-height:1.25;outline:none;min-width:40px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.panel{background:#fff;border:1px solid #cdd5d1;border-radius:10px;padding:16px}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:0;cursor:pointer}
 input:not([type]),input[type=email],input[type=password],input[type=date],textarea{width:100%;font:16px/1.4 var(--ui);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
@@ -170,7 +176,7 @@ input[type=file]{display:none}
       <svg id="svg" xmlns="http://www.w3.org/2000/svg">
         <defs><pattern id="bgp" patternUnits="userSpaceOnUse" width="40" height="40"><g id="bgShape"></g></pattern></defs>
         <rect width="100%" height="100%" fill="url(#bgp)"/>
-        <g id="world"><g id="content"><g id="gImg"></g><g id="gInk"></g></g><g id="gTemp"></g><g id="gSel"></g><g id="laser"></g></g>
+        <g id="world"><g id="content"><g id="gImg"></g><g id="gInk"></g><g id="gAnn" pointer-events="none"></g></g><g id="gTemp"></g><g id="gSel"></g><g id="laser"></g></g>
       </svg>
       <div class="head"><span class="topic" id="topic">Thema der Stunde</span><span class="date" id="date"></span></div>
       <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><button id="zFit" title="Alles zeigen"><span id="zPct">100 %</span></button><button id="zIn" aria-label="Vergrößern">+</button></div>
@@ -433,7 +439,60 @@ function renderItems(){
     if (edit?.id === id) g.setAttribute("opacity", "0");
     (it.kind === "image" ? $("#gImg") : $("#gInk")).appendChild(g);
   }
-  drawSel(); if (T.tool === "select") renderOpts();
+  renderAnn(); drawSel(); if (T.tool === "select") renderOpts();
+}
+
+/* ================= Markierungen: Nummer, Emoji, Kommentar ================= */
+// Sie hängen an einem Element (Felder num, emo, note) und werden in einer eigenen Ebene darüber gezeichnet
+const EMOJIS = ["✅", "❌", "❓", "❗", "⭐", "💡", "👍", "👎", "⚠️", "📌"];
+function noteLines(t, max = 300){
+  mctx.font = "italic 18px Arial, Helvetica, sans-serif"; const out = [];
+  for (const para of String(t).split("\n")){
+    let line = "";
+    for (const w of para.split(" ")){ const test = line ? line + " " + w : w; if (line && mctx.measureText(test).width > max){ out.push(line); line = w; } else line = test; }
+    out.push(line);
+  }
+  return out.slice(0, 8);
+}
+function renderAnn(){
+  let h = "";
+  for (const [id, it] of items){
+    if (!it.num && !it.emo && !it.note) continue;
+    const b = bboxOf(id); if (!b) continue;
+    let x = b.x - 14, y = b.y - 14;
+    if (it.num){ h += `<circle cx="${x}" cy="${y}" r="17" fill="#2A473B" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 6.5}" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif" fill="#fff">${esc(it.num)}</text>`; x += 36; }
+    if (it.emo) h += `<text x="${x - 15}" y="${y + 11}" font-size="30">${esc(it.emo)}</text>`;
+    if (it.note){
+      const lines = noteLines("💬 " + it.note), w = Math.max(...lines.map(l => mctx.measureText(l).width)) + 20, nh = lines.length * 23 + 14, ny = b.y + b.height + 10;
+      h += `<rect x="${b.x}" y="${ny}" width="${w}" height="${nh}" rx="8" fill="#f3f5f4" stroke="#b9c3be"/>` +
+        lines.map((l, i) => `<text x="${b.x + 10}" y="${ny + 25 + i * 23}" font-size="18" font-style="italic" font-family="Arial, Helvetica, sans-serif" fill="#1f2622">${esc(l)}</text>`).join("");
+    }
+  }
+  $("#gAnn").innerHTML = h;
+}
+function setAnn(k, v){
+  const list = selItems(); if (!list.length) return;
+  run({t: "batch", ops: list.map(([id, it]) => { const n = {...it}; if (v === "" || v == null) delete n[k]; else n[k] = v; return opUpd(id, it, n); })});
+}
+// Nummeriert die Auswahl in Leserichtung (oben nach unten, links nach rechts), weiter ab der höchsten Nummer auf der Tafel
+function numberSel(){
+  // Elemente, die ganz in einem anderen gewählten Element liegen (z. B. Text in einem Kasten), bekommen keine eigene Nummer
+  const all = selItems(), bb = new Map(all.map(([id]) => [id, bboxOf(id)]));
+  const inside = (a, b) => a && b && a !== b && a.x >= b.x - 2 && a.y >= b.y - 2 && a.x + a.width <= b.x + b.width + 2 && a.y + a.height <= b.y + b.height + 2;
+  const list = all.filter(([id, it]) => !it.num && !all.some(([o]) => o !== id && inside(bb.get(id), bb.get(o)))); if (!list.length) return;
+  let n = Math.max(0, ...[...items.values()].map(it => +it.num || 0));
+  const pos = id => bboxOf(id) || {x: 0, y: 0};
+  list.sort((a, b) => Math.abs(pos(a[0]).y - pos(b[0]).y) > 40 ? pos(a[0]).y - pos(b[0]).y : pos(a[0]).x - pos(b[0]).x);
+  run({t: "batch", ops: list.map(([id, it]) => opUpd(id, it, {...it, num: ++n}))});
+}
+let annOpen = false;
+function annOptsHtml(list){
+  const one = list.length === 1 ? list[0][1] : null, emo = one?.emo || "";
+  return `<details class="more ann" ${annOpen ? "open" : ""}><summary class="btn">Markieren ▾</summary><div class="menu">
+    <div class="mrow"><span class="lbl">Nummer</span><button data-x="num">Nummerieren</button>${one ? `<input type="number" min="1" max="99" data-ann="num" value="${one.num || ""}" aria-label="Nummer">` : ""}<button data-x="num-off">Entfernen</button></div>
+    <div class="mrow"><span class="lbl">Emoji</span>${EMOJIS.map(e => `<button class="emo${e === emo ? " on" : ""}" data-emo="${e}">${e}</button>`).join("")}<button class="emo" data-emo="" title="Emoji entfernen">∅</button></div>
+    <div class="mrow"><span class="lbl">Kommentar</span><input data-ann="note" maxlength="200" placeholder="Kommentar eingeben, Enter speichert" value="${esc(one?.note || "")}"></div>
+  </div></details>`;
 }
 
 /* ================= Auswahl (Lasso) ================= */
@@ -764,6 +823,7 @@ function renderOpts(){
     else {
       const texts = list.filter(([, it]) => it.kind === "text");
       h = `<span class="lbl">${list.length} ausgewählt</span><div class="grp"><button data-x="dup">Duplizieren</button><button data-x="copy">Kopieren</button><button data-x="paste"${clip.length ? "" : " disabled"}>Einfügen</button><button data-x="front">Nach vorne</button><button data-x="back">Nach hinten</button><button data-x="del" class="danger">Löschen</button></div>`;
+      h += annOptsHtml(list);
       if (texts.length) h += textOptsHtml(texts[0][1]);
       else h += `<div class="grp"><span class="lbl">Farbe</span>${swatches(PEN, "")}<input type="color" data-cc="1" value="#111827"></div>`;
     }
@@ -784,6 +844,7 @@ const curText = () => edit ? edit.it : (selItems().find(([, it]) => it.kind === 
 $("#opts").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const t = T.tool;
+  if (b.dataset.emo !== undefined) return setAnn("emo", b.dataset.emo);
   if (b.dataset.c){ if (textCtx()) setTextOpt("color", b.dataset.c); else if (t === "select") recolor(b.dataset.c); else { T[t].color = b.dataset.c; renderOpts(); } return; }
   if (b.dataset.bg !== undefined) return setTextOpt("bg", b.dataset.bg);
   const x = b.dataset.x; if (!x) return;
@@ -799,6 +860,8 @@ $("#opts").addEventListener("click", e => {
     return setTextOpt("size", x === "bigger" ? SIZES.find(v => v > s) || Math.min(200, s + 16) : [...SIZES].reverse().find(v => v < s) || Math.max(8, s - 4));
   }
   else if (x === "dup") return duplicate();
+  else if (x === "num") return numberSel();
+  else if (x === "num-off") return setAnn("num", "");
   else if (x === "copy") return copySel();
   else if (x === "paste") return paste();
   else if (x === "front") return layer(true);
@@ -812,9 +875,13 @@ $("#opts").addEventListener("input", e => {
 });
 $("#opts").addEventListener("change", e => {
   const el = e.target, t = T.tool;
+  if (el.dataset.ann === "num") return setAnn("num", Math.max(1, Math.min(99, Math.round(+el.value))) || "");
+  if (el.dataset.ann === "note") return setAnn("note", el.value.trim().slice(0, 200));
   if (el.dataset.s) return setTextOpt(el.dataset.s, el.dataset.s === "size" ? +el.value : el.value);
   if (el.dataset.cc){ if (textCtx()) setTextOpt("color", el.value); else if (t === "select") recolor(el.value); else { T[t].color = el.value; renderOpts(); } }
 });
+$("#opts").addEventListener("toggle", e => { if (e.target.classList?.contains("ann")) annOpen = e.target.open; }, true);
+$("#opts").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset?.ann) e.target.blur(); });
 $("#fingerPan").onchange = e => { T.fingerPan = e.target.checked; try { localStorage.setItem("kt-fingerPan", T.fingerPan ? "1" : ""); } catch {} };
 try { T.fingerPan = !!localStorage.getItem("kt-fingerPan"); $("#fingerPan").checked = T.fingerPan; } catch {}
 addEventListener("keydown", e => {
@@ -1044,7 +1111,7 @@ function route(){
   return h.replace(/^(schueler|klasse)-/, "") || null;
 }
 
-document.addEventListener("pointerdown", e => { const m = $("#more"); if (m?.open && !m.contains(e.target)) m.open = false; });
+document.addEventListener("pointerdown", e => { for (const m of document.querySelectorAll("details.more[open]")) if (!m.contains(e.target)){ m.open = false; if (m.classList.contains("ann")) annOpen = false; } });
 /* ================= Start und Anmeldung ================= */
 let started = false;
 function boot(want){

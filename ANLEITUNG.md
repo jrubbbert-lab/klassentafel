@@ -70,6 +70,7 @@ Oben wählst du die Lerngruppe im Dropdown. Die Werkzeugleiste hat zwei Zeilen: 
 | Form | „Erkennen“ (freihand zeichnen, wird begradigt), Linie, Pfeil, Rechteck, Kreis, Dreieck, Füllung |
 | Text | Schriftart, Größe, fett/kursiv/unterstrichen, Ausrichtung, Farbe, Hintergrund (Notizzettel). Runder Eckgriff unten rechts: nach unten/oben ändert die Schriftgröße, nach rechts/links die Breite und damit den Umbruch. Der schmale Griff rechts ändert nur die Breite |
 | Laser | rote Spur, die verblasst und nicht gespeichert wird |
+| Markieren (beim Lasso) | Nummern (in Leserichtung, „Nummerieren“), Emoji (✅ ❌ ❓ ❗ ⭐ 💡 👍 👎 ⚠️ 📌) und Kommentar an jedes Element hängen: Textfelder, Arbeitsblätter, Formen, Striche. Die Markierungen wandern beim Verschieben mit und erscheinen auch im Tafelbild |
 
 | Aktion | MacBook | iPad |
 |---|---|---|
