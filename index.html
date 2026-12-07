@@ -1138,7 +1138,7 @@ function start(){
   const isTeacher = u => !!u && !u.isAnonymous && (u.email || "").toLowerCase() === String(cfg.lehrerEmail || "").toLowerCase();
   auth.onAuthStateChanged(u => {
     if (student){
-      if (!u) return auth.signInAnonymously().catch(() => $("#status").textContent = "Beitritt nicht möglich, bitte Lehrkraft fragen");
+      if (!u) return auth.signInAnonymously().catch(e => $("#status").textContent = "Beitritt nicht möglich, bitte Lehrkraft fragen (" + (e && e.code || "unbekannt") + ")");
       me = u.uid; teacher = false; $("#status").textContent = "Verbunden"; return boot(want);
     }
     if (!isTeacher(u)) return showLogin();
