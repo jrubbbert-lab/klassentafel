@@ -7,7 +7,7 @@ Seiten der Arbeitsblätter als Ausdrucke daneben. Gedacht für die geplante Aufg
 die eine Stunde vor Unterrichtsbeginn läuft.
 
 Aufruf:
-  python3 scripts/tafel_vorbereiten.py --klasse gyq1a-dcdi --plan plan.json [--pdf a.pdf b.pdf] [--probe]
+  python3 scripts/tafel_vorbereiten.py --klasse GYQ1a --plan plan.json [--pdf a.pdf b.pdf] [--probe]
 
 plan.json: {"thema": "...", "datum": "2026-12-09", "ziele": "...", "ablauf": "11:15 Einstieg\n..."}
 
@@ -79,6 +79,23 @@ class Tafel:
             tok = j.get("nextPageToken")
             if not tok: return ids
 
+    def klassen(self):
+        r = requests.get(f"{self.base}/classes", headers=self.h, params={"pageSize": 300, "mask.fieldPaths": "name"}, timeout=30)
+        r.raise_for_status()
+        return [(d["name"].rsplit("/", 1)[1], py_val(d.get("fields", {}).get("name", {"stringValue": ""}))) for d in r.json().get("documents", [])]
+
+    def finde_klasse(self, wunsch):
+        """Kennung (z. B. gyq1a-k8nc) oder Anfang des Namens (z. B. GYQ1a). Die Kennung ändert sich,
+        wenn die Lerngruppe neu angelegt wird, der Name bleibt."""
+        alle = self.klassen()
+        for cid, _ in alle:
+            if cid == wunsch: return cid
+        w = wunsch.lower().strip()
+        treffer = [cid for cid, name in alle if name.lower().startswith(w)]
+        if len(treffer) == 1: return treffer[0]
+        namen = ", ".join(f"{n} ({c})" for c, n in alle)
+        sys.exit(f"Lerngruppe „{wunsch}“ nicht eindeutig gefunden ({len(treffer)} Treffer). Vorhanden: {namen}")
+
     def patch(self, path, fields, mask=None):
         params = [("updateMask.fieldPaths", m) for m in (mask or [])]
         r = requests.patch(f"{self.base}/{path}", headers=self.h, params=params,
@@ -134,7 +151,7 @@ def zeilen(text, breite_zeichen=38):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--klasse", required=True, help="Kennung der Lerngruppe, z. B. gyq1a-dcdi")
+    ap.add_argument("--klasse", required=True, help="Name der Lerngruppe (z. B. GYQ1a) oder ihre Kennung")
     ap.add_argument("--plan", required=True, help="JSON mit thema, datum, ziele, ablauf")
     ap.add_argument("--pdf", nargs="*", default=[], help="Arbeitsblätter (PDF oder Bild)")
     ap.add_argument("--probe", action="store_true", help="nichts schreiben, nur anzeigen")
@@ -151,6 +168,7 @@ def main():
         token, by = anmelden(key)
     t = Tafel(project, token)
 
+    if token: a.klasse = t.finde_klasse(a.klasse)
     klasse = t.get(f"classes/{a.klasse}") if token else {}
     if token and klasse is None: sys.exit(f"Lerngruppe {a.klasse} gibt es nicht.")
     alt = (klasse or {}).get("plan") or {}
@@ -171,6 +189,7 @@ def main():
             items.append({"kind": "image", "src": src, "x": x, "y": 0, "iw": BLATT_BREITE, "ih": ih, "by": by, "ts": ts + len(items)})
             x += BLATT_BREITE + 40
 
+    print(f"Lerngruppe: {a.klasse}")
     print(f"Thema: {plan['thema'] or '(leer)'}  |  Datum: {datum}")
     print(f"Lernziele: {'ja' if plan['ziele'] else 'nein'}  |  Ablauf: {'ja' if plan['ablauf'] else 'nein'}  |  Ausdrucke: {sum(1 for i in items if i['kind'] == 'image')} Seiten")
     for k in ("thema", "ziele", "ablauf"):
