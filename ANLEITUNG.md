@@ -107,8 +107,4 @@ Eine geplante Aufgabe füllt die Tafel eine Stunde vor Unterrichtsbeginn: Thema,
 - Lernziele und Ablauf erscheinen als grüner und gelber Notizzettel links, die Arbeitsblätter daneben.
 - Die automatisch angelegten Elemente heißen `auto-JJMMTT-NN`. Ein zweiter Lauf am selben Tag ersetzt sie.
 
-Einmalig einrichten:
-
-1. Firebase → Authentication → Nutzer → „Nutzer hinzufügen“: `tafel-vorbereitung@klassentafel-bc8d0.firebaseapp.com` mit einem neuen, langen Passwort.
-2. Firestore → Regeln: den neuen Inhalt von `firestore.rules` übernehmen (deine Lehrer-E-Mail wieder eintragen) und veröffentlichen. Das Konto darf nur den Plan ändern und eigene `auto-…`-Elemente anlegen, sonst nichts.
-3. In den Projekteinstellungen der Cloud-Umgebung die Variablen `TAFEL_EMAIL` und `TAFEL_PASSWORT` anlegen.
+Einmalig einrichten: In den Projekteinstellungen der Cloud-Umgebung die Variablen `TAFEL_EMAIL` (deine Lehrer-E-Mail) und `TAFEL_PASSWORT` (dein Tafel-Passwort) anlegen. Die Aufgabe meldet sich damit wie du an. An den Regeln in Firebase ändert sich nichts.
