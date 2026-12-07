@@ -98,3 +98,17 @@ Oben wählst du die Lerngruppe im Dropdown. Die Werkzeugleiste hat zwei Zeilen: 
 - Die Daten liegen in Frankfurt (europe-west3). Anbieter ist trotzdem Google.
 - Bitte stimme den Einsatz vorab mit der oder dem Datenschutzbeauftragten deiner Schule ab, und bitte die Schüler, keine Namen auf die Tafel zu schreiben.
 - Wer den Schülerlink kennt, kann die Tafel dieser Klasse sehen und darauf schreiben. Teile ihn also nur in der Klasse.
+
+## Automatische Vorbereitung (geplante Aufgabe)
+
+Eine geplante Aufgabe füllt die Tafel eine Stunde vor Unterrichtsbeginn: Thema, Lernziele, Ablauf und die Arbeitsblätter der Stunde als Ausdrucke. Das erledigt `scripts/tafel_vorbereiten.py`.
+
+- Was du im Plan schon selbst eingetragen hast (z. B. „Thema der nächsten Stunde“ beim Nachbereiten), bleibt stehen.
+- Lernziele und Ablauf erscheinen als grüner und gelber Notizzettel links, die Arbeitsblätter daneben.
+- Die automatisch angelegten Elemente heißen `auto-JJMMTT-NN`. Ein zweiter Lauf am selben Tag ersetzt sie.
+
+Einmalig einrichten:
+
+1. Firebase → Authentication → Nutzer → „Nutzer hinzufügen“: `tafel-vorbereitung@klassentafel-bc8d0.firebaseapp.com` mit einem neuen, langen Passwort.
+2. Firestore → Regeln: den neuen Inhalt von `firestore.rules` übernehmen (deine Lehrer-E-Mail wieder eintragen) und veröffentlichen. Das Konto darf nur den Plan ändern und eigene `auto-…`-Elemente anlegen, sonst nichts.
+3. In den Projekteinstellungen der Cloud-Umgebung die Variablen `TAFEL_EMAIL` und `TAFEL_PASSWORT` anlegen.

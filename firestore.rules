@@ -8,16 +8,25 @@ service cloud.firestore {
         && request.auth.token.email == 'deine.adresse@schule.de';
     }
     function signedIn() { return request.auth != null; }
+    // Konto der geplanten Aufgabe „Tafel vorbereiten“: darf nur den Plan füllen
+    // und eigene Elemente mit der Kennung auto-… auf die Tafel legen
+    function isPrepBot() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.email == 'tafel-vorbereitung@klassentafel-bc8d0.firebaseapp.com';
+    }
 
     match /classes/{classId} {
       // Klassen und Stundenplan: alle mit QR-Link lesen, nur die Lehrkraft schreibt
       allow read: if signedIn();
       allow write: if isTeacher();
+      allow update: if isPrepBot() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plan']);
 
       // Tafel-Inhalte: Schüler legen eigene Striche, Formen, Texte und Dokumente an,
       // ändern und löschen nur ihre eigenen; die Lehrkraft darf alles
       match /items/{itemId} {
         allow read: if signedIn();
+        allow write: if isPrepBot() && itemId.matches('auto-.*');
         allow create: if isTeacher() || (signedIn()
           && request.resource.data.by == request.auth.uid
           && request.resource.data.kind in ['stroke', 'line', 'arrow', 'rect', 'ellipse', 'triangle', 'text', 'image']
