@@ -193,7 +193,7 @@ def main():
     print(f"Thema: {plan['thema'] or '(leer)'}  |  Datum: {datum}")
     print(f"Lernziele: {'ja' if plan['ziele'] else 'nein'}  |  Ablauf: {'ja' if plan['ablauf'] else 'nein'}  |  Ausdrucke: {sum(1 for i in items if i['kind'] == 'image')} Seiten")
     for k in ("thema", "ziele", "ablauf"):
-        if alt.get(k) and neu.get(k) and alt[k].strip() != neu[k].strip(): print(f"  {k}: bereits von Hand eingetragen, bleibt so")
+        if alt.get(k) and neu.get(k) and str(alt[k]).strip() != str(neu[k]).strip(): print(f"  {k}: bereits von Hand eingetragen, bleibt so")
     if a.probe: return
 
     t.patch(f"classes/{a.klasse}", {"plan": plan}, mask=["plan"])
