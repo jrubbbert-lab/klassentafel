@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Klassentafel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
@@ -76,7 +76,23 @@ input[type=range]{width:110px;accent-color:var(--acc)}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
 .zoom button{min-height:34px;padding:6px 10px}
 #laser path{transition:opacity .7s}
-#ed{position:absolute;border:1px dashed var(--acc);background:rgba(255,255,255,.55);resize:none;overflow:hidden;padding:0;margin:0;line-height:1.25;outline:none;min-width:40px}
+/* Vollbild: Tafel füllt den ganzen Bildschirm. Die Werkzeugleiste wird zum schwebenden Overlay, das man ein- und ausblendet */
+.fsbar{display:none;position:absolute;left:12px;bottom:12px;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px;z-index:4}
+.fsbar button{min-height:34px;padding:6px 10px}
+body.fs{overflow:hidden}
+body.fs #v-board{position:fixed;inset:0;z-index:50;background:#fff}
+body.fs .board{height:100%;border:0;border-radius:0;box-shadow:none}
+body.fs .fsbar{display:flex}
+body.fs #fsBtn{display:none}
+body.fs .tools{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 24px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,30,25,.18)}
+body.fs:not(.fs-tools) .tools{display:none}
+body.fs .tools .fs-hide{display:none}
+#ed{position:absolute;border:1px dashed var(--acc);background:rgba(255,255,255,.55);resize:none;overflow:hidden;padding:0;margin:0;line-height:1.25;outline:none;min-width:40px;border-radius:0;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
+/* Griffe am offenen Textfeld: rechts = Breite, Ecke = Schriftgröße und Breite. touch-action:none, damit das iPad beim Ziehen nicht scrollt */
+.edh{position:absolute;touch-action:none;-webkit-user-select:none;user-select:none;z-index:3}
+#edW{width:22px;height:32px;cursor:ew-resize}
+#edW::after{content:"";position:absolute;left:7px;top:0;width:10px;height:100%;border-radius:5px;background:#2f8a6c}
+#edC{width:24px;height:24px;cursor:nwse-resize;background:#fff;border:3px solid #2f8a6c;border-radius:50%;box-sizing:border-box}
 .panel{background:#fff;border:1px solid #cdd5d1;border-radius:10px;padding:16px}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:0;cursor:pointer}
@@ -155,7 +171,7 @@ input[type=file]{display:none}
           <button id="undo" class="icon" title="Rückgängig (⌘Z)">↶</button>
           <button id="redo" class="icon" title="Wiederholen (⇧⌘Z)">↷</button>
         </div>
-        <div class="grp">
+        <div class="grp fs-hide">
           <label class="btn" for="fileIn" title="Arbeitsblatt als PDF oder Bild auf die Tafel legen">Dokument</label>
           <input type="file" id="fileIn" accept="image/*,application/pdf" multiple>
         </div>
@@ -179,7 +195,8 @@ input[type=file]{display:none}
         <g id="world"><g id="content"><g id="gImg"></g><g id="gInk"></g><g id="gAnn" pointer-events="none"></g></g><g id="gTemp"></g><g id="gSel"></g><g id="laser"></g></g>
       </svg>
       <div class="head"><span class="topic" id="topic">Thema der Stunde</span><span class="date" id="date"></span></div>
-      <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><button id="zFit" title="Alles zeigen"><span id="zPct">100 %</span></button><button id="zIn" aria-label="Vergrößern">+</button></div>
+      <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><button id="zFit" title="Alles zeigen"><span id="zPct">100 %</span></button><button id="zIn" aria-label="Vergrößern">+</button><button id="fsBtn" title="Vollbild (F)">⛶ Vollbild</button></div>
+      <div class="fsbar"><button id="fsTools" title="Werkzeuge ein- oder ausblenden (W)">☰ Werkzeuge</button><button id="fsExit" title="Vollbild beenden (F)">✕ Vollbild beenden</button></div>
     </div>
   </section>
 
@@ -229,7 +246,8 @@ input[type=file]{display:none}
   </form>
 </div>
 <div class="toast" id="toast" hidden></div>
-<textarea id="ed" hidden spellcheck="false"></textarea>
+<textarea id="ed" hidden spellcheck="false" autocapitalize="sentences"></textarea>
+<div id="edW" class="edh" hidden title="Breite ziehen"></div><div id="edC" class="edh" hidden title="Größe ziehen"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -563,14 +581,17 @@ function paste(){
 }
 
 /* ================= Textfelder ================= */
-const ed = $("#ed"); let edit = null; // {id, it}
+const ed = $("#ed"), edW = $("#edW"), edC = $("#edC"); let edit = null, edDrag = null; // edit = {id, it, t0}
+// openEditor wird beim Loslassen (pointerup) aufgerufen. Das iPad öffnet die Tastatur nur,
+// wenn focus() direkt in so einem Ereignis passiert, nicht später per setTimeout.
 function openEditor(id, at){
   closeEditor();
   const it = id ? {...items.get(id)} : {kind: "text", x: r1(at.x), y: r1(at.y), text: "", ...T.text, by: me};
-  edit = {id, it};
+  edit = {id, it, t0: Date.now()};
+  if (sel.size){ sel.clear(); drawSel(); }
   if (id) els.get(id)?.g.setAttribute("opacity", "0");
-  ed.value = it.text || ""; ed.hidden = false; board.appendChild(ed); placeEditor(); renderOpts();
-  setTimeout(() => ed.focus(), 30);
+  ed.value = it.text || ""; ed.hidden = edW.hidden = edC.hidden = false; board.append(ed, edW, edC); placeEditor(); renderOpts();
+  ed.focus({preventScroll: true});
 }
 function placeEditor(){
   if (!edit) return;
@@ -585,25 +606,55 @@ function placeEditor(){
     width: (it.w || natural) * cam.s + 4 + "px"
   });
   ed.style.height = "auto"; ed.style.height = Math.max(ed.scrollHeight, fs * 1.25 + 6) + "px";
+  edit.nat = natural;
+  // Griffe direkt am Textfeld: Breite rechts in der Mitte, Größe unten rechts
+  const L = ed.offsetLeft, Tp = ed.offsetTop, W = ed.offsetWidth, H = ed.offsetHeight;
+  Object.assign(edW.style, {left: L + W + 2 + "px", top: Tp + H / 2 - 16 + "px"});
+  Object.assign(edC.style, {left: L + W + 2 + "px", top: Tp + H + 2 + "px"});
+}
+// Griffe ziehen, ohne dass das Textfeld den Fokus verliert (preventDefault)
+for (const [el, type] of [[edW, "w"], [edC, "c"]]){
+  el.addEventListener("pointerdown", e => {
+    if (!edit) return;
+    e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId);
+    edDrag = {type, x0: e.clientX, y0: e.clientY, w0: edit.it.w || edit.nat, s0: +edit.it.size || 28, h0: ed.offsetHeight};
+  });
+  el.addEventListener("pointermove", e => {
+    if (!edDrag || !edit) return;
+    const it = edit.it;
+    it.w = Math.max(40, r1(edDrag.w0 + (e.clientX - edDrag.x0) / cam.s));
+    if (edDrag.type === "c") it.size = Math.min(200, Math.max(8, Math.round(edDrag.s0 * Math.max(0.15, (edDrag.h0 + e.clientY - edDrag.y0) / edDrag.h0))));
+    placeEditor();
+  });
+  const end = () => { if (!edDrag) return; const c = edDrag.type === "c"; edDrag = null; if (edit){ ed.focus({preventScroll: true}); if (c) renderOpts(); } };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  el.addEventListener("touchstart", e => e.preventDefault(), {passive: false}); // iPad: kein Antippen-Klick, der den Fokus wegnimmt
 }
 ed.addEventListener("input", placeEditor);
 ed.addEventListener("keydown", e => { if (e.key === "Escape") ed.blur(); });
-ed.addEventListener("blur", () => setTimeout(() => { if (!edit || document.activeElement === ed) return; if (!$("#opts").contains(document.activeElement)) closeEditor(); }, 0));
+ed.addEventListener("blur", () => setTimeout(() => {
+  if (!edit || edDrag || document.activeElement === ed) return;
+  // iPad: Direkt nach dem Öffnen kann ein verspätetes Antipp-Ereignis den Fokus stehlen, dann zurückholen
+  if (Date.now() - edit.t0 < 500){ ed.focus({preventScroll: true}); return; }
+  if (!$("#opts").contains(document.activeElement)) closeEditor();
+}, 0));
 function closeEditor(){
   if (!edit) return;
-  const {id, it} = edit, text = ed.value.replace(/\s+$/, "").slice(0, 4000); edit = null; ed.hidden = true;
+  const {id, it} = edit, text = ed.value.replace(/\s+$/, "").slice(0, 4000); edit = edDrag = null; ed.hidden = edW.hidden = edC.hidden = true;
+  let keep = null; // dieses Textfeld bleibt danach ausgewählt, damit die Griffe sichtbar bleiben
   if (id){
     els.get(id)?.g.removeAttribute("opacity");
     const old = items.get(id); if (!old) return renderOpts();
-    if (!text) run(opDel(id)); else if (JSON.stringify({...it, text}) !== JSON.stringify(old)) run(opUpd(id, old, {...it, text}));
-  } else if (text) run(opAdd(uid(), {...it, text, ts: Date.now()}));
+    if (!text) run(opDel(id)); else { keep = id; if (JSON.stringify({...it, text}) !== JSON.stringify(old)) run(opUpd(id, old, {...it, text})); }
+  } else if (text){ keep = uid(); run(opAdd(keep, {...it, text, ts: Date.now()})); }
   renderItems();
+  if (keep && (T.tool === "text" || T.tool === "select")) select([keep]);
 }
 // Textoptionen gelten für das gerade bearbeitete Feld, für ausgewählte Textfelder oder als Vorgabe für neue
 function setTextOpt(k, v){
   if (edit){ edit.it[k] = v; T.text[k] = v; placeEditor(); renderOpts(); setTimeout(() => ed.focus(), 0); return; }
   const list = selItems().filter(([, it]) => it.kind === "text");
-  if (list.length && T.tool === "select") run({t: "batch", ops: list.map(([id, it]) => opUpd(id, it, {...it, [k]: v}))});
+  if (list.length && (T.tool === "select" || T.tool === "text")) run({t: "batch", ops: list.map(([id, it]) => opUpd(id, it, {...it, [k]: v}))});
   T.text[k] = v; renderOpts();
 }
 
@@ -663,6 +714,9 @@ svg.addEventListener("pointerdown", e => {
   const w = toWorld(e.clientX, e.clientY), tool = T.tool;
   const hid = e.target.closest?.("#content [data-id]")?.dataset.id;
   const drawTool = ["pen", "marker", "shape", "erase", "text", "laser"].includes(tool);
+  // Griffe eines ausgewählten Textfelds/Arbeitsblatts funktionieren im Auswahl- und im Text-Werkzeug
+  const h = e.target.dataset?.handle;
+  if (h && sel.size === 1 && (tool === "select" || tool === "text")){ const id = [...sel][0], it = items.get(id); act = {type: h, id, it: {...it}, x0: w.x, y0: w.y, w0: it.kind === "text" ? textWidth(it) : 0, h0: bboxOf(id)?.height || 1}; return; }
   if (e.button === 1 || tool === "hand" || spaceDown || (T.fingerPan && e.pointerType === "touch" && drawTool)){ act = {type: "pan", lx: e.clientX, ly: e.clientY}; return; }
   const ts = Date.now();
   if (tool === "pen"){
@@ -675,15 +729,14 @@ svg.addEventListener("pointerdown", e => {
   } else if (tool === "laser"){
     act = {type: "laser", pts: [r1(w.x), r1(w.y)]};
   } else if (tool === "text"){
+    // Erst beim Loslassen öffnen (siehe endPtr): nur dann zeigt das iPad die Tastatur
     if (wasEditing) return;
-    const it = items.get(hid);
-    if (it?.kind === "text" && mine(it)) openEditor(hid); else openEditor(null, w);
+    if (sel.size) select([]);
+    act = {type: "textTap", hid, w, cx: e.clientX, cy: e.clientY};
   } else if (tool === "erase"){
     act = {type: "erase", ops: []}; eraseAt(e.clientX, e.clientY);
   } else if (tool === "select"){
-    const h = e.target.dataset?.handle;
-    if (h && sel.size === 1){ const id = [...sel][0], it = items.get(id); act = {type: h, id, it: {...it}, x0: w.x, y0: w.y, w0: it.kind === "text" ? textWidth(it) : 0, h0: bboxOf(id)?.height || 1}; return; }
-    const startMove = () => { const list = selItems(); if (list.length) act = {type: "move", sx: w.x, sy: w.y, orig: list.map(([id, it]) => [id, {...it}])}; };
+    const startMove = () => { const list = selItems(); if (list.length) act = {type: "move", sx: w.x, sy: w.y, orig: list.map(([id, it]) => [id, {...it}]), hid}; };
     // Innerhalb der Auswahl (auch in Lücken zwischen den Elementen) verschiebt man die ganze Auswahl
     if (!e.shiftKey && sel.size && inSelBox(w) && (!hid || sel.has(hid) || sel.size > 1)) return startMove();
     const hitIt = items.get(hid);
@@ -742,7 +795,7 @@ svg.addEventListener("pointermove", e => {
     const n = {...it, size: Math.min(200, Math.max(8, Math.round((+it.size || 28) * f))), w: Math.max(40, r1(act.w0 + (w.x - act.x0)))};
     act.after = n; items.set(act.id, n); renderItems();
   } else if (act.type === "erase") eraseAt(e.clientX, e.clientY);
-  if (act.type === "lasso" && Math.hypot(e.clientX - act.cx, e.clientY - act.cy) > 8) act.dragged = true;
+  if ((act.type === "lasso" || act.type === "textTap") && Math.hypot(e.clientX - act.cx, e.clientY - act.cy) > 8) act.dragged = true;
 });
 function endPtr(e){
   ptrs.delete(e.pointerId);
@@ -751,6 +804,17 @@ function endPtr(e){
   const a = act; act = null;
   if (a.type === "laser"){ const p = $("#gTemp path"); if (p){ $("#laser").appendChild(p); requestAnimationFrame(() => requestAnimationFrame(() => p.style.opacity = 0)); setTimeout(() => p.remove(), 900); } return; }
   temp(null);
+  if (a.type === "textTap"){
+    if (a.dragged || e.type !== "pointerup") return;
+    const it = items.get(a.hid);
+    if (it?.kind === "text" && mine(it)) openEditor(a.hid); else openEditor(null, a.w);
+    return;
+  }
+  if (a.type === "move" && !a.moved){ // Doppelklick bzw. Doppeltippen (iPad) auf ein Textfeld = bearbeiten
+    const it = items.get(a.hid), now = Date.now();
+    if (it?.kind === "text" && mine(it) && lastTap.id === a.hid && now - lastTap.t < 450){ lastTap = {}; openEditor(a.hid); return; }
+    lastTap = {id: a.hid, t: now};
+  }
   if (a.type === "draw"){
     let it = a.it;
     if (a.auto){ const r = recognize(it); if (r) it = r; }
@@ -770,11 +834,13 @@ function endPtr(e){
     select(ids, a.add);
   }
 }
+let lastTap = {};
 svg.addEventListener("pointerup", endPtr); svg.addEventListener("pointercancel", endPtr);
-svg.addEventListener("dblclick", e => {
-  const id = e.target.closest?.("#content [data-id]")?.dataset.id, it = items.get(id);
-  if (it?.kind === "text" && mine(it)) openEditor(id);
-});
+// iPad: Nach dem Antippen schickt Safari noch nachgemachte Maus-Ereignisse, die das neue Textfeld sofort wieder schließen würden
+svg.addEventListener("touchend", e => {
+  if (!edit || Date.now() - edit.t0 > 600) return;
+  e.preventDefault(); if (document.activeElement !== ed) ed.focus({preventScroll: true});
+}, {passive: false});
 // Mac-Trackpad: zwei Finger schieben; Zwei-Finger-Zoom meldet der Browser als Mausrad mit Strg-Taste
 svg.addEventListener("wheel", e => {
   e.preventDefault();
@@ -814,7 +880,7 @@ function renderOpts(){
     <div class="grp"><span class="lbl">Stärke</span><input type="range" min="1" max="20" data-r="1" value="${T.shape.w}"><span class="lbl">${T.shape.w}</span></div>
     <div class="grp">${tog("fill", T.shape.fill, "Füllung")}</div><span class="muted">Umschalttaste: gerade Linie, Quadrat, Kreis</span>`;
   else if (t === "erase") h = `<div class="grp">${tog("er-stroke", T.erase.mode === "stroke", "Ganze Striche")}${tog("er-hl", T.erase.mode === "hl", "Nur Textmarker")}</div><span class="muted">Arbeitsblätter löschst du mit dem Lasso.</span>`;
-  else if (t === "text") h = textOptsHtml(edit ? edit.it : T.text);
+  else if (t === "text") h = textOptsHtml(curText());
   else if (t === "laser") h = `<span class="muted">Der Laserpointer zeigt eine kurze rote Spur und wird nicht gespeichert.</span>`;
   else if (t === "hand") h = `<span class="muted">Ziehen verschiebt die Tafel. Zoomen mit zwei Fingern oder unten rechts.</span>`;
   else if (t === "select"){
@@ -896,10 +962,33 @@ addEventListener("keydown", e => {
   if (cmd && k === "a"){ e.preventDefault(); setTool("select"); select([...items.keys()]); return; }
   if (e.key === "Delete" || e.key === "Backspace"){ deleteSel(); return; }
   if (e.key === "Escape"){ select([]); return; }
+  if (k === "f" && !cmd && view === "board"){ setFs(!isFs()); return; }
+  if (k === "w" && !cmd && isFs()){ showFsTools(!document.body.classList.contains("fs-tools")); return; }
   const tk = {v: "select", h: "hand", p: "pen", m: "marker", t: "text", e: "erase", s: "shape", l: "laser"}[k];
   if (tk && !cmd) setTool(tk);
 });
 addEventListener("keyup", e => { if (e.key === " ") spaceDown = false; });
+
+/* ================= Vollbild ================= */
+// Zwei Ebenen: die CSS-Klasse "fs" legt die Tafel über die ganze Seite (klappt überall),
+// zusätzlich bittet die Fullscreen-API den Browser, seine eigene Leiste auszublenden (wenn er das kann).
+const fsActive = () => document.fullscreenElement || document.webkitFullscreenElement;
+function setFs(on){
+  if (edit) closeEditor();
+  document.body.classList.toggle("fs", on); showFsTools(false);
+  const root = document.documentElement;
+  try {
+    if (on && !fsActive()) (root.requestFullscreen || root.webkitRequestFullscreen)?.call(root)?.catch?.(() => {});
+    if (!on && fsActive()) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+  } catch {}
+}
+function showFsTools(on){ document.body.classList.toggle("fs-tools", on); $("#fsTools").classList.toggle("on", on); }
+const isFs = () => document.body.classList.contains("fs");
+$("#fsBtn").onclick = () => setFs(true);
+$("#fsExit").onclick = () => setFs(false);
+$("#fsTools").onclick = () => showFsTools(!document.body.classList.contains("fs-tools"));
+// Verlässt man das Vollbild mit Esc oder der Browser-Geste, geht auch die Tafel zurück in die normale Ansicht
+for (const ev of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, () => { if (!fsActive() && isFs()) setFs(false); });
 $("#bgSel").onchange = () => { const c = cls(); if (!c) return; setBg($("#bgSel").value); const {id, ...rest} = c; S.set("classes", cid, {...rest, bg: $("#bgSel").value}).catch(fail); };
 const clearBtn = $("#clear");
 clearBtn.onclick = () => {
@@ -1076,6 +1165,7 @@ $("#addForm").addEventListener("submit", e => {
 });
 document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => go(b.dataset.v)));
 function go(v){
+  if (v !== "board" && isFs()) setFs(false);
   view = v; const has = !!cls();
   $("#v-empty").hidden = has || student;
   $("#v-nostu").hidden = has || !student || !started;
