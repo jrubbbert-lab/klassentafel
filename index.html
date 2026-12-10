@@ -76,6 +76,17 @@ input[type=range]{width:110px;accent-color:var(--acc)}
 .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
 .zoom button{min-height:34px;padding:6px 10px}
 #laser path{transition:opacity .7s}
+/* Vollbild: Tafel füllt den ganzen Bildschirm. Die Werkzeugleiste wird zum schwebenden Overlay, das man ein- und ausblendet */
+.fsbar{display:none;position:absolute;left:12px;bottom:12px;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px;z-index:4}
+.fsbar button{min-height:34px;padding:6px 10px}
+body.fs{overflow:hidden}
+body.fs #v-board{position:fixed;inset:0;z-index:50;background:#fff}
+body.fs .board{height:100%;border:0;border-radius:0;box-shadow:none}
+body.fs .fsbar{display:flex}
+body.fs #fsBtn{display:none}
+body.fs .tools{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 24px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,30,25,.18)}
+body.fs:not(.fs-tools) .tools{display:none}
+body.fs .tools .fs-hide{display:none}
 #ed{position:absolute;border:1px dashed var(--acc);background:rgba(255,255,255,.55);resize:none;overflow:hidden;padding:0;margin:0;line-height:1.25;outline:none;min-width:40px;border-radius:0;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
 /* Griffe am offenen Textfeld: rechts = Breite, Ecke = Schriftgröße und Breite. touch-action:none, damit das iPad beim Ziehen nicht scrollt */
 .edh{position:absolute;touch-action:none;-webkit-user-select:none;user-select:none;z-index:3}
@@ -160,7 +171,7 @@ input[type=file]{display:none}
           <button id="undo" class="icon" title="Rückgängig (⌘Z)">↶</button>
           <button id="redo" class="icon" title="Wiederholen (⇧⌘Z)">↷</button>
         </div>
-        <div class="grp">
+        <div class="grp fs-hide">
           <label class="btn" for="fileIn" title="Arbeitsblatt als PDF oder Bild auf die Tafel legen">Dokument</label>
           <input type="file" id="fileIn" accept="image/*,application/pdf" multiple>
         </div>
@@ -184,7 +195,8 @@ input[type=file]{display:none}
         <g id="world"><g id="content"><g id="gImg"></g><g id="gInk"></g><g id="gAnn" pointer-events="none"></g></g><g id="gTemp"></g><g id="gSel"></g><g id="laser"></g></g>
       </svg>
       <div class="head"><span class="topic" id="topic">Thema der Stunde</span><span class="date" id="date"></span></div>
-      <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><button id="zFit" title="Alles zeigen"><span id="zPct">100 %</span></button><button id="zIn" aria-label="Vergrößern">+</button></div>
+      <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><button id="zFit" title="Alles zeigen"><span id="zPct">100 %</span></button><button id="zIn" aria-label="Vergrößern">+</button><button id="fsBtn" title="Vollbild (F)">⛶ Vollbild</button></div>
+      <div class="fsbar"><button id="fsTools" title="Werkzeuge ein- oder ausblenden (W)">☰ Werkzeuge</button><button id="fsExit" title="Vollbild beenden (F)">✕ Vollbild beenden</button></div>
     </div>
   </section>
 
@@ -950,10 +962,33 @@ addEventListener("keydown", e => {
   if (cmd && k === "a"){ e.preventDefault(); setTool("select"); select([...items.keys()]); return; }
   if (e.key === "Delete" || e.key === "Backspace"){ deleteSel(); return; }
   if (e.key === "Escape"){ select([]); return; }
+  if (k === "f" && !cmd && view === "board"){ setFs(!isFs()); return; }
+  if (k === "w" && !cmd && isFs()){ showFsTools(!document.body.classList.contains("fs-tools")); return; }
   const tk = {v: "select", h: "hand", p: "pen", m: "marker", t: "text", e: "erase", s: "shape", l: "laser"}[k];
   if (tk && !cmd) setTool(tk);
 });
 addEventListener("keyup", e => { if (e.key === " ") spaceDown = false; });
+
+/* ================= Vollbild ================= */
+// Zwei Ebenen: die CSS-Klasse "fs" legt die Tafel über die ganze Seite (klappt überall),
+// zusätzlich bittet die Fullscreen-API den Browser, seine eigene Leiste auszublenden (wenn er das kann).
+const fsActive = () => document.fullscreenElement || document.webkitFullscreenElement;
+function setFs(on){
+  if (edit) closeEditor();
+  document.body.classList.toggle("fs", on); showFsTools(false);
+  const root = document.documentElement;
+  try {
+    if (on && !fsActive()) (root.requestFullscreen || root.webkitRequestFullscreen)?.call(root)?.catch?.(() => {});
+    if (!on && fsActive()) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+  } catch {}
+}
+function showFsTools(on){ document.body.classList.toggle("fs-tools", on); $("#fsTools").classList.toggle("on", on); }
+const isFs = () => document.body.classList.contains("fs");
+$("#fsBtn").onclick = () => setFs(true);
+$("#fsExit").onclick = () => setFs(false);
+$("#fsTools").onclick = () => showFsTools(!document.body.classList.contains("fs-tools"));
+// Verlässt man das Vollbild mit Esc oder der Browser-Geste, geht auch die Tafel zurück in die normale Ansicht
+for (const ev of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, () => { if (!fsActive() && isFs()) setFs(false); });
 $("#bgSel").onchange = () => { const c = cls(); if (!c) return; setBg($("#bgSel").value); const {id, ...rest} = c; S.set("classes", cid, {...rest, bg: $("#bgSel").value}).catch(fail); };
 const clearBtn = $("#clear");
 clearBtn.onclick = () => {
@@ -1130,6 +1165,7 @@ $("#addForm").addEventListener("submit", e => {
 });
 document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => go(b.dataset.v)));
 function go(v){
+  if (v !== "board" && isFs()) setFs(false);
   view = v; const has = !!cls();
   $("#v-empty").hidden = has || student;
   $("#v-nostu").hidden = has || !student || !started;
