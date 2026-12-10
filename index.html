@@ -87,6 +87,12 @@ body.fs #fsBtn{display:none}
 body.fs .tools{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 24px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,30,25,.18)}
 body.fs:not(.fs-tools) .tools{display:none}
 body.fs .tools .fs-hide{display:none}
+/* Griffleiste oben am Overlay: daran lässt sich die Leiste frei verschieben (Maus, Finger, Pencil) */
+.fsgrip{display:none}
+body.fs .fsgrip{display:flex;justify-content:center;align-items:center;height:22px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border-bottom:1px solid var(--line);border-radius:14px 14px 0 0;background:var(--panel)}
+body.fs .fsgrip::before{content:"";width:44px;height:5px;border-radius:3px;background:#b8c2bd}
+body.fs .fsgrip:active{cursor:grabbing}
+body.fs .tools.moved{transform:none}
 #ed{position:absolute;border:1px dashed var(--acc);background:rgba(255,255,255,.55);resize:none;overflow:hidden;padding:0;margin:0;line-height:1.25;outline:none;min-width:40px;border-radius:0;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
 /* Griffe am offenen Textfeld: rechts = Breite, Ecke = Schriftgröße und Breite. touch-action:none, damit das iPad beim Ziehen nicht scrollt */
 .edh{position:absolute;touch-action:none;-webkit-user-select:none;user-select:none;z-index:3}
@@ -156,6 +162,7 @@ input[type=file]{display:none}
 
   <section id="v-board" hidden>
     <div class="tools" id="tools">
+      <div class="fsgrip" id="fsGrip" title="Leiste verschieben (Doppeltippen: zurück nach oben)"></div>
       <div class="row">
         <div class="grp" id="toolBtns">
           <button data-t="select" title="Lasso: auswählen, verschieben, bearbeiten (V)">Lasso</button>
@@ -982,11 +989,39 @@ function setFs(on){
     if (!on && fsActive()) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
   } catch {}
 }
-function showFsTools(on){ document.body.classList.toggle("fs-tools", on); $("#fsTools").classList.toggle("on", on); }
+function showFsTools(on){
+  document.body.classList.toggle("fs-tools", on); $("#fsTools").classList.toggle("on", on);
+  // Außerhalb des Vollbilds sitzt die Leiste wieder normal über der Tafel
+  if (on) requestAnimationFrame(restoreTools); else { tools.classList.remove("moved"); tools.style.left = tools.style.top = ""; }
+}
 const isFs = () => document.body.classList.contains("fs");
 $("#fsBtn").onclick = () => setFs(true);
 $("#fsExit").onclick = () => setFs(false);
 $("#fsTools").onclick = () => showFsTools(!document.body.classList.contains("fs-tools"));
+// Overlay verschieben: Position in Pixeln merken (auch nach dem Neuladen), immer im sichtbaren Bereich halten
+const tools = $("#tools"), grip = $("#fsGrip"); let gDrag = null, gTap = 0;
+function placeTools(x, y){
+  const r = tools.getBoundingClientRect();
+  x = Math.max(0, Math.min(innerWidth - r.width, x)); y = Math.max(0, Math.min(innerHeight - 40, y));
+  tools.classList.add("moved"); tools.style.left = x + "px"; tools.style.top = y + "px";
+  return {x, y};
+}
+function resetTools(){ tools.classList.remove("moved"); tools.style.left = tools.style.top = ""; try { localStorage.removeItem("kt-toolsPos"); } catch {} }
+grip.addEventListener("pointerdown", e => {
+  e.preventDefault(); grip.setPointerCapture(e.pointerId);
+  const r = tools.getBoundingClientRect(); gDrag = {dx: e.clientX - r.left, dy: e.clientY - r.top};
+});
+grip.addEventListener("pointermove", e => { if (gDrag) gDrag.pos = placeTools(e.clientX - gDrag.dx, e.clientY - gDrag.dy); });
+const gEnd = () => {
+  if (!gDrag) return; const pos = gDrag.pos; gDrag = null;
+  if (pos){ try { localStorage.setItem("kt-toolsPos", JSON.stringify(pos)); } catch {} return; }
+  if (Date.now() - gTap < 400) resetTools(); gTap = Date.now(); // Doppeltippen auf den Griff: zurück in die Mitte oben
+};
+grip.addEventListener("pointerup", gEnd); grip.addEventListener("pointercancel", gEnd);
+function restoreTools(){
+  try { const p = JSON.parse(localStorage.getItem("kt-toolsPos") || "null"); if (p) placeTools(p.x, p.y); } catch {}
+}
+addEventListener("resize", () => { if (tools.classList.contains("moved")) placeTools(parseFloat(tools.style.left), parseFloat(tools.style.top)); });
 // Verlässt man das Vollbild mit Esc oder der Browser-Geste, geht auch die Tafel zurück in die normale Ansicht
 for (const ev of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, () => { if (!fsActive() && isFs()) setFs(false); });
 $("#bgSel").onchange = () => { const c = cls(); if (!c) return; setBg($("#bgSel").value); const {id, ...rest} = c; S.set("classes", cid, {...rest, bg: $("#bgSel").value}).catch(fail); };
