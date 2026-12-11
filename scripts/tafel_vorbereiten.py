@@ -8,6 +8,11 @@ die eine Stunde vor Unterrichtsbeginn läuft.
 
 Aufruf:
   python3 scripts/tafel_vorbereiten.py --klasse GYQ1a --plan plan.json [--pdf a.pdf b.pdf] [--probe]
+  python3 scripts/tafel_vorbereiten.py --klasse GYQ1a --plan plan.json --blatt a.pdf https://docs.google.com/document/d/…
+
+--blatt PDF LINK legt das Arbeitsblatt wie --pdf auf die Tafel und hängt den Link zur
+Google-Docs-/Slides-Quelle im Klassenordner an. Über dem Ausdruck erscheint dann der Knopf
+„Google Docs öffnen“ bzw. „Google Slides öffnen“ mit der aktuellen Fassung.
 
 plan.json: {"thema": "...", "datum": "2026-12-09", "ziele": "...", "ablauf": "11:15 Einstieg\n..."}
 
@@ -29,6 +34,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 MAX_SRC = 850_000          # wie in index.html: Firestore erlaubt 1 MB pro Dokument
 BLATT_BREITE = 600         # Breite eines Ausdrucks auf der Tafel, wie in index.html
 ZETTEL_BREITE = 520
+GOOGLE_LINK = re.compile(r"^https://(docs\.google\.com/(document|presentation|spreadsheets)/d/[\w-]{20,}|drive\.google\.com/)")
 FARBE_ZIELE, FARBE_ABLAUF = "#bbf7d0", "#fef08a"
 
 
@@ -154,6 +160,8 @@ def main():
     ap.add_argument("--klasse", required=True, help="Name der Lerngruppe (z. B. GYQ1a) oder ihre Kennung")
     ap.add_argument("--plan", required=True, help="JSON mit thema, datum, ziele, ablauf")
     ap.add_argument("--pdf", nargs="*", default=[], help="Arbeitsblätter (PDF oder Bild)")
+    ap.add_argument("--blatt", nargs=2, action="append", default=[], metavar=("PDF", "LINK"),
+                    help="Arbeitsblatt mit Link zur Google-Docs-/Slides-Quelle (mehrfach möglich)")
     ap.add_argument("--probe", action="store_true", help="nichts schreiben, nur anzeigen")
     a = ap.parse_args()
 
@@ -183,15 +191,19 @@ def main():
     if plan["ablauf"]:
         items.append(zettel("Ablauf", plan["ablauf"], 0, y, FARBE_ABLAUF, by, ts + 1))
     x = ZETTEL_BREITE + 80 if items else 0
-    for f in a.pdf:
+    blaetter = [(f, None) for f in a.pdf] + [(f, link) for f, link in a.blatt]
+    for f, link in blaetter:
+        if link and not GOOGLE_LINK.match(link): sys.exit(f"Kein Google-Docs-/Slides-Link: {link}")
         for src, w, h in seiten(f):
             ih = round(BLATT_BREITE * h / w, 1)
-            items.append({"kind": "image", "src": src, "x": x, "y": 0, "iw": BLATT_BREITE, "ih": ih, "by": by, "ts": ts + len(items)})
+            it = {"kind": "image", "src": src, "x": x, "y": 0, "iw": BLATT_BREITE, "ih": ih, "by": by, "ts": ts + len(items)}
+            if link: it["link"] = link
+            items.append(it)
             x += BLATT_BREITE + 40
 
     print(f"Lerngruppe: {a.klasse}")
     print(f"Thema: {plan['thema'] or '(leer)'}  |  Datum: {datum}")
-    print(f"Lernziele: {'ja' if plan['ziele'] else 'nein'}  |  Ablauf: {'ja' if plan['ablauf'] else 'nein'}  |  Ausdrucke: {sum(1 for i in items if i['kind'] == 'image')} Seiten")
+    print(f"Lernziele: {'ja' if plan['ziele'] else 'nein'}  |  Ablauf: {'ja' if plan['ablauf'] else 'nein'}  |  Ausdrucke: {sum(1 for i in items if i['kind'] == 'image')} Seiten, davon mit Google-Link: {sum(1 for i in items if i.get('link'))}")
     for k in ("thema", "ziele", "ablauf"):
         if alt.get(k) and neu.get(k) and str(alt[k]).strip() != str(neu[k]).strip(): print(f"  {k}: bereits von Hand eingetragen, bleibt so")
     if a.probe: return
