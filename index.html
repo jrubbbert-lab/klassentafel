@@ -199,7 +199,7 @@ input[type=file]{display:none}
       <svg id="svg" xmlns="http://www.w3.org/2000/svg">
         <defs><pattern id="bgp" patternUnits="userSpaceOnUse" width="40" height="40"><g id="bgShape"></g></pattern></defs>
         <rect width="100%" height="100%" fill="url(#bgp)"/>
-        <g id="world"><g id="content"><g id="gImg"></g><g id="gInk"></g><g id="gAnn" pointer-events="none"></g></g><g id="gTemp"></g><g id="gSel"></g><g id="laser"></g></g>
+        <g id="world"><g id="content"><g id="gImg"></g><g id="gInk"></g><g id="gAnn" pointer-events="none"></g></g><g id="gTemp"></g><g id="gSel"></g><g id="gLink"></g><g id="laser"></g></g>
       </svg>
       <div class="head"><span class="topic" id="topic">Thema der Stunde</span><span class="date" id="date"></span></div>
       <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><button id="zFit" title="Alles zeigen"><span id="zPct">100 %</span></button><button id="zIn" aria-label="Vergrößern">+</button><button id="fsBtn" title="Vollbild (F)">⛶ Vollbild</button></div>
@@ -464,7 +464,37 @@ function renderItems(){
     if (edit?.id === id) g.setAttribute("opacity", "0");
     (it.kind === "image" ? $("#gImg") : $("#gInk")).appendChild(g);
   }
-  renderAnn(); drawSel(); if (T.tool === "select") renderOpts();
+  renderAnn(); renderLinks(); drawSel(); if (T.tool === "select") renderOpts();
+}
+
+/* ================= Google Docs/Slides zu einem Arbeitsblatt ================= */
+// Ein Ausdruck (kind image) kann im Feld "link" auf seine Quelle im Klassenordner zeigen.
+// Über dem Blatt erscheint dann ein Knopf, der die aktuelle Fassung in Google Docs/Slides öffnet.
+// Die Lehrkraft öffnet zum Bearbeiten (/edit), Schüler sehen eine reine Ansicht (/preview).
+const GTYPES = {document: "Google Docs", presentation: "Google Slides", spreadsheets: "Google Sheets"};
+function gInfo(url){
+  const m = String(url || "").match(/^https:\/\/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([\w-]{20,})/);
+  if (m) return {name: GTYPES[m[1]], url: `https://docs.google.com/${m[1]}/d/${m[2]}/${teacher ? "edit" : "preview"}`};
+  if (/^https:\/\/drive\.google\.com\//.test(String(url || ""))) return {name: "Google Drive", url: String(url)};
+  return null;
+}
+function renderLinks(){
+  let h = "";
+  for (const [id, it] of items){
+    const g = it.kind === "image" && gInfo(it.link); if (!g) continue;
+    const b = bboxOf(id); if (!b) continue;
+    const label = g.name + " öffnen ↗", w = label.length * 9.5 + 28, x = b.x + b.width - w, y = b.y - 46;
+    h += `<g data-link="${esc(it.link)}" style="cursor:pointer"><title>Aktuelle Fassung im Klassenordner öffnen</title><rect x="${x}" y="${y}" width="${w}" height="36" rx="18" fill="#2A473B"/><text x="${x + w/2}" y="${y + 24}" text-anchor="middle" font-size="17" font-weight="600" font-family="Arial, Helvetica, sans-serif" fill="#fff">${esc(label)}</text></g>`;
+  }
+  $("#gLink").innerHTML = h;
+}
+function openLink(url){ const g = gInfo(url); if (g) window.open(g.url, "_blank", "noopener"); }
+function setLink(v){
+  v = v.trim();
+  if (v && !gInfo(v)) return toast("Bitte einen Link zu Google Docs, Slides oder Drive einfügen.");
+  const list = selItems().filter(([, it]) => it.kind === "image"); if (!list.length) return;
+  run({t: "batch", ops: list.map(([id, it]) => { const n = {...it}; if (v) n.link = v; else delete n.link; return opUpd(id, it, n); })});
+  toast(v ? "Link gespeichert" : "Link entfernt");
 }
 
 /* ================= Markierungen: Nummer, Emoji, Kommentar ================= */
@@ -713,6 +743,7 @@ const pressure = e => e.pointerType === "pen" ? Math.max(0.05, Math.round(e.pres
 
 svg.addEventListener("pointerdown", e => {
   if (!cls()) return;
+  if (e.target.closest?.("[data-link]")) return; // Knopf „… öffnen“: wird unten beim Klick geöffnet
   svg.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
   if (ptrs.size === 2){ temp(null); const [a, b] = [...ptrs.values()]; act = {type: "pinch", d: dist(a, b), m: mid(a, b)}; return; }
@@ -897,6 +928,8 @@ function renderOpts(){
       const texts = list.filter(([, it]) => it.kind === "text");
       h = `<span class="lbl">${list.length} ausgewählt</span><div class="grp"><button data-x="dup">Duplizieren</button><button data-x="copy">Kopieren</button><button data-x="paste"${clip.length ? "" : " disabled"}>Einfügen</button><button data-x="front">Nach vorne</button><button data-x="back">Nach hinten</button><button data-x="del" class="danger">Löschen</button></div>`;
       h += annOptsHtml(list);
+      const imgs = list.filter(([, it]) => it.kind === "image");
+      if (imgs.length && teacher) h += `<div class="grp"><span class="lbl">Google-Link</span><input data-link-in="1" placeholder="Link zu Google Docs/Slides einfügen" value="${esc(imgs[0][1].link || "")}" style="width:240px">${imgs[0][1].link ? `<button data-x="link-open">Öffnen</button><button data-x="link-off">Entfernen</button>` : ""}</div>`;
       if (texts.length) h += textOptsHtml(texts[0][1]);
       else h += `<div class="grp"><span class="lbl">Farbe</span>${swatches(PEN, "")}<input type="color" data-cc="1" value="#111827"></div>`;
     }
@@ -940,6 +973,8 @@ $("#opts").addEventListener("click", e => {
   else if (x === "front") return layer(true);
   else if (x === "back") return layer(false);
   else if (x === "del") return deleteSel();
+  else if (x === "link-open") return openLink(selItems().find(([, it]) => it.link)?.[1].link);
+  else if (x === "link-off") return setLink("");
   renderOpts();
 });
 $("#opts").addEventListener("input", e => {
@@ -950,11 +985,13 @@ $("#opts").addEventListener("change", e => {
   const el = e.target, t = T.tool;
   if (el.dataset.ann === "num") return setAnn("num", Math.max(1, Math.min(99, Math.round(+el.value))) || "");
   if (el.dataset.ann === "note") return setAnn("note", el.value.trim().slice(0, 200));
+  if (el.dataset.linkIn) return setLink(el.value);
   if (el.dataset.s) return setTextOpt(el.dataset.s, el.dataset.s === "size" ? +el.value : el.value);
   if (el.dataset.cc){ if (textCtx()) setTextOpt("color", el.value); else if (t === "select") recolor(el.value); else { T[t].color = el.value; renderOpts(); } }
 });
 $("#opts").addEventListener("toggle", e => { if (e.target.classList?.contains("ann")) annOpen = e.target.open; }, true);
-$("#opts").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset?.ann) e.target.blur(); });
+$("#opts").addEventListener("keydown", e => { if (e.key === "Enter" && (e.target.dataset?.ann || e.target.dataset?.linkIn)) e.target.blur(); });
+svg.addEventListener("click", e => { const l = e.target.closest?.("[data-link]"); if (l) openLink(l.dataset.link); });
 $("#fingerPan").onchange = e => { T.fingerPan = e.target.checked; try { localStorage.setItem("kt-fingerPan", T.fingerPan ? "1" : ""); } catch {} };
 try { T.fingerPan = !!localStorage.getItem("kt-fingerPan"); $("#fingerPan").checked = T.fingerPan; } catch {}
 addEventListener("keydown", e => {

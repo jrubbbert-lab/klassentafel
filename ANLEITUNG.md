@@ -82,6 +82,17 @@ Oben wählst du die Lerngruppe im Dropdown. Die Werkzeugleiste hat zwei Zeilen: 
 
 „Finger scrollt“ bedeutet: Auf dem iPad schreibt nur der Apple Pencil, der Finger verschiebt die Tafel.
 
+## Arbeitsblätter in Google Docs oder Slides öffnen
+
+Ein Ausdruck auf der Tafel ist ein Foto des Arbeitsblatts. Damit du und die Klasse trotzdem immer die aktuelle Fassung aus dem Klassenordner (Google Drive) erreicht, kann jeder Ausdruck einen Link zu seinem Google Doc oder seinen Google Slides tragen. Über dem Blatt erscheint dann der Knopf **„Google Docs öffnen ↗“** bzw. **„Google Slides öffnen ↗“**.
+
+- **Du** (angemeldet) öffnest die Datei zum Bearbeiten. Was du dort änderst, speichert Google direkt im Klassenordner.
+- **Schüler** öffnen eine reine Ansicht (Vorschau) und können die Vorlage im Klassenordner nicht verändern.
+- **Link setzen von Hand:** Ausdruck mit dem Lasso antippen → Feld „Google-Link“ → Link aus Google Docs/Slides einfügen → Enter. Bei mehrseitigen Blättern alle Seiten zusammen auswählen. „Entfernen“ nimmt den Link wieder weg.
+- **Automatisch:** Die geplante Vorbereitung legt die Arbeitsblätter mit `--blatt datei.pdf LINK` auf die Tafel und hängt den Link zum gleichnamigen Google Doc bzw. den Google Slides im Klassenordner an.
+- **Freigabe:** Damit Schüler-iPads die Datei ohne Google-Konto öffnen können, muss sie in Drive auf „Jeder mit dem Link: Betrachter“ stehen. Sonst sehen die Schüler eine Anmeldeseite.
+- Der Ausdruck selbst ist der Stand von der Vorbereitung. Änderst du das Doc später, zeigt der Knopf die neue Fassung; das Foto auf der Tafel erneuert sich beim nächsten Vorbereitungslauf.
+
 ## Wer darf was
 
 | | Lehrkraft | Schüler (über QR) |
