@@ -121,10 +121,50 @@ textarea{min-height:90px;resize:vertical}
 .login{max-width:420px;margin:40px auto}
 .linkbtn{background:none;border:0;color:var(--mut);text-decoration:underline;padding:0;min-height:0;font-weight:400}
 input[type=file]{display:none}
+/* Kursliste links (wie die Abschnitte in OneNote): Kurse, darunter die Tage. Ein- und ausblendbar über body.nav */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.side{display:none}
+body.nav .layout{grid-template-columns:260px minmax(0,1fr)}
+body.nav .side{display:flex;flex-direction:column;background:#fff;border:1px solid #cdd5d1;border-radius:12px;overflow:hidden;max-height:calc(100svh - 90px);position:sticky;top:10px}
+.student .side,.student #navBtn{display:none!important}
+.student .layout{grid-template-columns:minmax(0,1fr)!important}
+.side .top{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 14px;border-bottom:1px solid var(--line);font:700 17px var(--title);color:var(--acc)}
+.side .foot{border-top:1px solid var(--line);padding:6px}
+.side .foot button{width:100%}
+#tree{overflow-y:auto;flex:1;padding:6px 0}
+#tree button{border:0;border-radius:0;background:none;width:100%;text-align:left;font-weight:400;gap:8px;min-height:40px;padding:6px 10px}
+#tree button:hover{background:var(--hov)}
+#tree .kurs{display:flex}
+#tree .kurs .chev{width:34px;flex:none;justify-content:center;padding:0;color:var(--mut)}
+#tree .kurs .nam{flex:1;padding-left:2px;font-weight:700;overflow:hidden}
+#tree .kurs small{color:var(--red);font-weight:600}
+#tree .tag{padding-left:36px}
+#tree .tag i{flex:none;width:9px;height:26px;border-radius:5px 0 0 5px;background:var(--c)}
+#tree .tag span{overflow:hidden;text-overflow:ellipsis}
+#tree .tag span b{font-weight:600;margin-right:6px}
+#tree .tag.on{background:#dfe6e2;color:var(--ink)}
+#tree .mehr{padding-left:55px;color:var(--mut);font-size:14px}
+@media(max-width:900px){body.nav .layout{grid-template-columns:minmax(0,1fr)}body.nav .side{position:fixed;left:8px;top:8px;bottom:8px;width:min(300px,86vw);max-height:none;z-index:60;box-shadow:0 10px 34px rgba(20,30,25,.35)}}
+body.fs.nav .side{position:fixed;left:10px;top:10px;bottom:64px;width:280px;max-height:none;z-index:60;box-shadow:0 10px 34px rgba(20,30,25,.3)}
+.daybar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#fff7dc;border:1px solid #e6d9a8;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:15px}
+body.fs .daybar{position:absolute;right:12px;top:52px;z-index:5;margin:0}
+/* Timer: schwebt über der Tafel, alle Geräte der Klasse sehen ihn */
+.timer{position:absolute;right:16px;top:64px;z-index:4;background:#fff;border:2px solid var(--frame);border-radius:14px;box-shadow:0 8px 24px rgba(20,30,25,.18);padding:8px 14px 10px;text-align:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.timer .t{font:700 clamp(40px,6vw,72px)/1.05 var(--ui);font-variant-numeric:tabular-nums;color:var(--acc)}
+.timer .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:4px 0 8px}
+.timer .bar div{height:100%;background:var(--acc)}
+.timer .ctl{display:flex;gap:4px;justify-content:center}
+.timer.last .t{color:var(--red)}.timer.last .bar div{background:var(--red)}
+.timer.done{background:var(--red);border-color:var(--red)}.timer.done .t{color:#fff}.timer.done .bar{display:none}
+/* Ausfälle */
+.aus{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.aus .n{font-weight:700;flex:1 1 150px}
+.aus button.on{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 </head><body>
 <div class="wrap">
   <header>
+    <button id="navBtn" class="teacher icon" title="Kursliste ein- oder ausblenden" aria-label="Kursliste ein- oder ausblenden" hidden>☰</button>
     <span class="logo"><img alt="PEBK" src="data:image/png;base64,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"></span>
     <h1 id="title">Klassentafel</h1>
     <select id="classSel" class="teacher" aria-label="Lerngruppe"></select>
@@ -139,6 +179,13 @@ input[type=file]{display:none}
     <button class="linkbtn teacher" id="logout" hidden>Abmelden</button>
   </header>
 
+  <div class="layout">
+  <aside class="side" id="side" aria-label="Kurse und Tage">
+    <div class="top"><span>Kurse</span><button id="navHide" class="icon" title="Kursliste ausblenden" aria-label="Kursliste ausblenden">⇤</button></div>
+    <div id="tree"></div>
+    <div class="foot"><button id="ausBtn">Ausfälle planen</button></div>
+  </aside>
+  <main>
   <section id="v-login" class="panel login" hidden>
     <h2>Anmeldung für Lehrkräfte</h2>
     <p class="muted">Schülerinnen und Schüler brauchen keine Anmeldung, sie kommen über den QR-Code direkt auf ihre Tafel.</p>
@@ -161,6 +208,7 @@ input[type=file]{display:none}
   </section>
 
   <section id="v-board" hidden>
+    <div class="daybar" id="dayBar" hidden><span id="dayInfo"></span><button id="dayLive">Zur aktuellen Tafel</button></div>
     <div class="tools" id="tools">
       <div class="fsgrip" id="fsGrip" title="Leiste verschieben (Doppeltippen: zurück nach oben)"></div>
       <div class="row">
@@ -178,8 +226,17 @@ input[type=file]{display:none}
           <button id="undo" class="icon" title="Rückgängig (⌘Z)">↶</button>
           <button id="redo" class="icon" title="Wiederholen (⇧⌘Z)">↷</button>
         </div>
+        <div class="grp teacher">
+          <details class="more ann" id="timerMenu">
+            <summary class="btn" title="Timer für die ganze Klasse">Timer ▾</summary>
+            <div class="menu" style="min-width:270px">
+              <div class="mrow" id="timerPre"></div>
+              <div class="mrow"><input type="number" id="timerMin" min="1" max="180" value="8" aria-label="Minuten"><span class="lbl" style="min-width:0">Minuten</span><button id="timerGo">Starten</button></div>
+            </div>
+          </details>
+        </div>
         <div class="grp fs-hide">
-          <label class="btn" for="fileIn" title="Arbeitsblatt als PDF oder Bild auf die Tafel legen">Dokument</label>
+          <label class="btn" for="fileIn" title="Datei auf die Tafel legen: PDF und Bilder als Ausdruck, das Original bleibt zum Öffnen dabei">Dokument</label>
           <input type="file" id="fileIn" accept="image/*,application/pdf" multiple>
         </div>
         <span class="sp"></span>
@@ -203,7 +260,8 @@ input[type=file]{display:none}
       </svg>
       <div class="head"><span class="topic" id="topic">Thema der Stunde</span><span class="date" id="date"></span></div>
       <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><button id="zFit" title="Alles zeigen"><span id="zPct">100 %</span></button><button id="zIn" aria-label="Vergrößern">+</button><button id="fsBtn" title="Vollbild (F)">⛶ Vollbild</button></div>
-      <div class="fsbar"><button id="fsTools" title="Werkzeuge ein- oder ausblenden (W)">☰ Werkzeuge</button><button id="fsExit" title="Vollbild beenden (F)">✕ Vollbild beenden</button></div>
+      <div class="timer" id="timer" hidden><div class="t" role="timer"></div><div class="bar"><div></div></div><div class="ctl teacher"><button data-tm="pause">Pause</button><button data-tm="plus">+1 Min.</button><button data-tm="stop">Beenden</button></div></div>
+      <div class="fsbar"><button id="fsNav" class="teacher" title="Kursliste ein- oder ausblenden">Kurse</button><button id="fsTools" title="Werkzeuge ein- oder ausblenden (W)">☰ Werkzeuge</button><button id="fsExit" title="Vollbild beenden (F)">✕ Vollbild beenden</button></div>
     </div>
   </section>
 
@@ -218,9 +276,9 @@ input[type=file]{display:none}
       <div>
         <label for="p-ablauf">Ablauf (eine Phase pro Zeile)</label><textarea id="p-ablauf" style="min-height:120px" placeholder="08:00 Einstieg&#10;08:10 Erarbeitung"></textarea>
         <label>Arbeitsblätter der Stunde</label>
-        <p class="muted" style="margin:0 0 8px">PDF oder Bilder werden als „Ausdrucke“ nebeneinander auf die Tafel gelegt.</p>
+        <p class="muted" style="margin:0 0 8px">PDF und Bilder liegen als „Ausdrucke“ nebeneinander auf der Tafel, die Originaldatei hängt zum Öffnen dabei. Andere Dateien (z. B. Word) erscheinen als Dateisymbol. Höchstens 8 MB pro Datei.</p>
         <label class="btn" for="prepFiles" style="margin:0">Arbeitsblätter auswählen</label>
-        <input type="file" id="prepFiles" accept="image/*,application/pdf" multiple>
+        <input type="file" id="prepFiles" multiple>
         <p><button class="primary" type="submit">Plan speichern</button></p>
       </div>
     </form>
@@ -234,19 +292,28 @@ input[type=file]{display:none}
 
   <section id="v-post" hidden>
     <div class="panel">
-      <h2>Stunde abschließen</h2>
+      <h2 id="postTitle">Stunde abschließen</h2>
       <form id="postForm" class="two">
         <div><label for="q-refl">Reflexion: was lief gut, was nicht?</label><textarea id="q-refl"></textarea>
           <label for="q-ha">Hausaufgaben</label><input id="q-ha"></div>
-        <div><label for="q-next">Thema der nächsten Stunde</label><input id="q-next">
-          <label class="chk" style="margin-top:12px"><input type="checkbox" id="q-clear" checked> Tafel danach leeren</label>
-          <p><button class="primary" type="submit">Stunde dokumentieren</button></p></div>
+        <div><div id="postLive"><label for="q-next">Thema der nächsten Stunde</label><input id="q-next">
+          <label class="chk" style="margin-top:12px"><input type="checkbox" id="q-clear" checked> Tafel danach leeren</label></div>
+          <p><button class="primary" type="submit" id="postBtn">Stunde dokumentieren</button></p></div>
       </form>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:24px"><h2 style="margin:0">Archiv</h2><button id="export" hidden>Archiv als Markdown speichern</button></div>
     <div id="archive"></div>
   </section>
 
+  <section id="v-ausfall" class="panel" hidden>
+    <h2>Was fällt aus?</h2>
+    <p class="muted">Tippe an, was ausfällt. Für diese Stunden wird keine Tafel vorbereitet. Gespeichert wird sofort.</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><button id="ausPrev" class="icon" aria-label="Woche zurück">‹</button><b id="ausWoche"></b><button id="ausNext" class="icon" aria-label="Woche vor">›</button></div>
+    <div id="ausList"></div>
+  </section>
+
+  </main>
+  </div>
   <form id="addForm" class="teacher" style="display:flex;gap:8px;margin:16px 0 28px;flex-wrap:wrap">
     <input id="newClass" placeholder="Neue Lerngruppe, z. B. HBG12c – PK" style="max-width:300px">
     <button type="submit">Lerngruppe anlegen</button>
@@ -283,7 +350,9 @@ const r1 = v => Math.round(v * 10) / 10;
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
 let db = null, me = "lokal", teacher = true, student = false;
 let classes = [], cid = null, view = "board", items = new Map(), sessions = [];
-let unI = null, unS = null;
+let unI = null;
+// day = null: aktuelle Tafel. Sonst die Kennung eines archivierten Tages. ro: Tag aus der Zeit vor der Kopie, nur als Bild vorhanden
+let day = null, ro = false;
 
 // Einstellungen der Werkzeuge (wie die Werkzeugleiste in Goodnotes)
 const T = {
@@ -300,26 +369,44 @@ function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false
 function fail(e){ console.warn(e); toast(e?.code === "permission-denied" ? "Dafür fehlt dir die Berechtigung." : "Speichern fehlgeschlagen."); }
 
 /* ================= Speicher: Firestore, ohne config.js nur Demo ================= */
-const mem = {}, memL = {};
+const mem = {}, memL = new Set();
+// q schränkt eine Abfrage ein: where = [[Feld, "==" oder "in", Wert]], orderBy = nur Dokumente, die dieses Feld haben
+const memQ = (col, q) => Object.values(mem[col] || {}).filter(d => (q?.where || []).every(([f, op, v]) => op === "in" ? v.includes(d[f]) : d[f] === v) && (!q?.orderBy || d[q.orderBy] !== undefined));
+const memFire = col => queueMicrotask(() => memL.forEach(l => l.col === col && l.cb(memQ(col, l.q))));
+function dbQ(col, q){
+  let r = db.collection(col);
+  for (const w of q?.where || []) r = r.where(...w);
+  return q?.orderBy ? r.orderBy(q.orderBy) : r;
+}
 const S = {
-  listen(col, cb){
-    if (db) return db.collection(col).onSnapshot(s => cb(s.docs.map(d => ({id: d.id, ...d.data()}))), e => toast("Verbindung unterbrochen (" + e.code + ")"));
-    memL[col] = cb; cb(Object.values(mem[col] || {})); return () => delete memL[col];
+  listen(col, cb, q){
+    if (db) return dbQ(col, q).onSnapshot(s => cb(s.docs.map(d => ({id: d.id, ...d.data()}))), e => toast("Verbindung unterbrochen (" + e.code + ")"));
+    const l = {col, cb, q}; memL.add(l); cb(memQ(col, q)); return () => memL.delete(l);
   },
-  async set(col, id, data){
-    if (db) return db.collection(col).doc(id).set(data);
-    (mem[col] ??= {})[id] = {id, ...data}; queueMicrotask(() => memL[col]?.(Object.values(mem[col])));
+  async get(col, q){
+    if (db) return (await dbQ(col, q).get()).docs.map(d => ({id: d.id, ...d.data()}));
+    return memQ(col, q);
+  },
+  async set(col, id, data, merge = false){ // merge: nur die genannten Felder ändern
+    if (db) return db.collection(col).doc(id).set(data, {merge});
+    (mem[col] ??= {})[id] = {...(merge ? mem[col][id] : null), id, ...data}; memFire(col);
   },
   async del(col, id){
     if (db) return db.collection(col).doc(id).delete();
-    delete (mem[col] || {})[id]; queueMicrotask(() => memL[col]?.(Object.values(mem[col] || {})));
+    delete (mem[col] || {})[id]; memFire(col);
   }
 };
 const itemsCol = () => "classes/" + cid + "/items";
 const sessCol = () => "classes/" + cid + "/sessions";
 const cls = () => classes.find(c => c.id === cid);
-const mine = it => !!it && (teacher || it.by === me);
-const saveItem = (id, it) => { const {id: _x, ...data} = it; return S.set(itemsCol(), id, data).catch(fail); };
+const mine = it => !!it && !ro && (teacher || it.by === me);
+// Ein archivierter Tag liegt in "sessions": ein Dokument für den Tag, dazu jedes Element als eigenes Dokument
+// mit der Kennung <Tag>--<Element> und dem Feld "of". So gelten dafür dieselben Regeln: nur die Lehrkraft liest das Archiv.
+const saveItem = (id, it) => { const {id: _x, ...data} = it; return (day ? S.set(sessCol(), day + "--" + id, {...data, of: day}) : S.set(itemsCol(), id, data)).catch(fail); };
+const delItem = id => (day ? S.del(sessCol(), day + "--" + id) : S.del(itemsCol(), id)).catch(fail);
+// Alle sichtbaren Arten. Die Stücke der Originaldateien (kind "chunk") fehlen hier absichtlich: Sie werden erst beim Öffnen geladen
+const KINDS = ["stroke", "line", "arrow", "rect", "ellipse", "triangle", "text", "image", "file"];
+const setClass = data => S.set("classes", cid, data, true);
 
 /* ================= Verlauf: Rückgängig und Wiederholen ================= */
 // Jede Änderung wird als "Operation" gemerkt: add, del, upd oder batch (mehrere zusammen).
@@ -329,10 +416,10 @@ function applyOp(op, back){
   if (op.t === "batch"){ (back ? [...op.ops].reverse() : op.ops).forEach(o => applyOp(o, back)); return; }
   const k = back ? {add: "del", del: "add", upd: "upd"}[op.t] : op.t;
   if (k === "add"){ items.set(op.id, op.it); saveItem(op.id, op.it); }
-  else if (k === "del"){ items.delete(op.id); sel.delete(op.id); S.del(itemsCol(), op.id).catch(fail); }
+  else if (k === "del"){ items.delete(op.id); sel.delete(op.id); delItem(op.id); }
   else { const v = back ? op.before : op.after; items.set(op.id, v); saveItem(op.id, v); }
 }
-function run(op){ if (op.t === "batch" && !op.ops.length) return; applyOp(op, false); hist.push(op); if (hist.length > 200) hist.shift(); redoStack.length = 0; renderItems(); syncUndo(); }
+function run(op){ if (ro) return toast("Dieser Tag ist nur als Bild gespeichert."); if (op.t === "batch" && !op.ops.length) return; applyOp(op, false); hist.push(op); if (hist.length > 200) hist.shift(); redoStack.length = 0; renderItems(); syncUndo(); }
 function undo(){ const op = hist.pop(); if (!op) return; applyOp(op, true); redoStack.push(op); renderItems(); syncUndo(); }
 function redo(){ const op = redoStack.pop(); if (!op) return; applyOp(op, false); hist.push(op); renderItems(); syncUndo(); }
 function syncUndo(){ $("#undo").disabled = !hist.length; $("#redo").disabled = !redoStack.length; }
@@ -381,7 +468,7 @@ function wrapLines(it){
   for (const para of String(it.text || "").split("\n")){
     if (!it.w){ out.push(para); continue; }
     let line = "";
-    for (const word of para.split(/(\s+)/)){
+    for (const word of para.split(/(\s+|\u200b)/)){
       const t = line + word;
       if (mctx.measureText(t).width > it.w && line.trim()){ out.push(line.trimEnd()); line = word.trimStart(); } else line = t;
     }
@@ -435,6 +522,13 @@ function markup(it){
         lines.map((l, i) => `<tspan x="${ax}" dy="${i ? size * 1.25 : 0}">${esc(l) || " "}</tspan>`).join("") + `</text>` +
         `<rect x="${x}" y="${y}" width="${bw}" height="${lines.length*size*1.25}" fill="transparent"/>`; // Trefferfläche zum Antippen
     }
+    case "file": { // Dateisymbol mit Namen, wie eine Anlage in OneNote
+      const x = n(it.x), y = n(it.y), ext = (String(it.name || "").split(".").pop() || "").slice(0, 4).toUpperCase();
+      const lines = wrapLines({text: String(it.name || "Datei").replace(/([_-])/g, "$1\u200b"), w: 200, size: 16}).slice(0, 2);
+      return `<rect x="${x}" y="${y}" width="210" height="112" fill="transparent"/><path d="M${x} ${y}h42l16 16v54h-58Z" fill="#fff" stroke="#8a968f" stroke-width="1.5"/><path d="M${x + 42} ${y}v16h16" fill="none" stroke="#8a968f" stroke-width="1.5"/>
+        <text x="${x + 29}" y="${y + 48}" text-anchor="middle" font-size="15" font-weight="700" font-family="Arial, Helvetica, sans-serif" fill="#2A473B">${esc(ext)}</text>` +
+        lines.map((l, i) => `<text x="${x}" y="${y + 89 + i * 19}" font-size="16" font-family="Arial, Helvetica, sans-serif" fill="#1f2622">${esc(l)}</text>`).join("");
+    }
     case "image": {
       const src = String(it.src || ""), x = n(it.x), y = n(it.y), iw = n(it.iw), ih = n(it.ih);
       if (!src.startsWith("data:image/")) return "";
@@ -462,7 +556,7 @@ function renderItems(){
     let g = old?.g;
     if (!old || old.s !== s){ g = itemG(id, it); if (old) old.g.replaceWith(g); els.set(id, {g, s}); }
     if (edit?.id === id) g.setAttribute("opacity", "0");
-    (it.kind === "image" ? $("#gImg") : $("#gInk")).appendChild(g);
+    (it.kind === "image" || it.kind === "file" ? $("#gImg") : $("#gInk")).appendChild(g);
   }
   renderAnn(); renderLinks(); drawSel(); if (T.tool === "select") renderOpts();
 }
@@ -486,7 +580,33 @@ function renderLinks(){
     const label = g.name + " öffnen ↗", w = label.length * 9.5 + 28, x = b.x + b.width - w, y = b.y - 46;
     h += `<g data-link="${esc(it.link)}" style="cursor:pointer"><title>Aktuelle Fassung im Klassenordner öffnen</title><rect x="${x}" y="${y}" width="${w}" height="36" rx="18" fill="#2A473B"/><text x="${x + w/2}" y="${y + 24}" text-anchor="middle" font-size="17" font-weight="600" font-family="Arial, Helvetica, sans-serif" fill="#fff">${esc(label)}</text></g>`;
   }
+  for (const [, it] of items) if (it.kind === "file")
+    h += `<g data-file="${esc(it.file)}" style="cursor:pointer"><title>${esc(it.name)} öffnen</title><rect x="${+it.x + 72}" y="${+it.y + 18}" width="112" height="36" rx="18" fill="#2A473B"/><text x="${+it.x + 128}" y="${+it.y + 42}" text-anchor="middle" font-size="17" font-weight="600" font-family="Arial, Helvetica, sans-serif" fill="#fff">Öffnen ↗</text></g>`;
   $("#gLink").innerHTML = h;
+}
+/* ================= Originaldateien ================= */
+// Firestore erlaubt 1 MB pro Dokument. Eine Datei wird darum in Stücke zerlegt (kind "chunk") und beim Öffnen wieder zusammengesetzt.
+// Die Kennung ist der Fingerabdruck (SHA-1) des Inhalts: Dieselbe Datei wird pro Kurs nur einmal gespeichert.
+const FILE_MAX = 8 * 1024 * 1024, CHUNK = 900000;
+async function storeFile(file){
+  const buf = await file.arrayBuffer(), hash = [...new Uint8Array(await crypto.subtle.digest("SHA-1", buf))].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 20);
+  const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(",") + 1)); r.onerror = no; r.readAsDataURL(file); });
+  for (let i = 0, n = 0; i < data.length; i += CHUNK, n++)
+    await S.set(itemsCol(), `datei-${hash}-${String(n).padStart(2, "0")}`, {kind: "chunk", file: hash, n, data: data.slice(i, i + CHUNK), by: me, ts: Date.now()});
+  return {kind: "file", name: file.name.slice(0, 120), mime: file.type || "application/octet-stream", size: file.size, file: hash, fc: cid, parts: Math.ceil(data.length / CHUNK)};
+}
+async function openFile(hash){
+  const it = [...items.values()].find(i => i.kind === "file" && i.file === hash); if (!it) return;
+  // Nur PDF und Bilder im Browser zeigen, alles andere herunterladen. Das Fenster muss sofort beim Tippen aufgehen, sonst blockiert Safari es
+  const show = /^(application\/pdf|image\/(png|jpeg|gif|webp))$/.test(it.mime), win = show ? window.open("", "_blank") : null;
+  toast("Datei wird geladen …");
+  try {
+    const parts = (await S.get("classes/" + (it.fc || cid) + "/items", {where: [["file", "==", hash]]})).filter(p => p.kind === "chunk").sort((a, b) => a.n - b.n);
+    if (!parts.length || parts.length !== it.parts) throw new Error("Datei unvollständig");
+    const bin = atob(parts.map(p => p.data).join("")), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const blob = new Blob([bytes], {type: show ? it.mime : "application/octet-stream"});
+    if (win) win.location = URL.createObjectURL(blob); else await saveFile(it.name, blob);
+  } catch (e){ console.warn(e); win?.close(); toast("Datei konnte nicht geöffnet werden."); }
 }
 function openLink(url){ const g = gInfo(url); if (g) window.open(g.url, "_blank", "noopener"); }
 function setLink(v){
@@ -589,7 +709,7 @@ function inSelBox(w){ const b = selBox(), p = 8 / cam.s; return !!b && w.x >= b.
 function textWidth(it){ mctx.font = textFont(it); return it.w || Math.max(...wrapLines(it).map(l => mctx.measureText(l).width)); }
 function selItems(){ return [...sel].map(id => [id, items.get(id)]).filter(([, it]) => mine(it)); }
 function shift(n, dx, dy){
-  if (n.kind === "text" || n.kind === "image"){ n.x = r1(+n.x + dx); n.y = r1(+n.y + dy); }
+  if (n.kind === "text" || n.kind === "image" || n.kind === "file"){ n.x = r1(+n.x + dx); n.y = r1(+n.y + dy); }
   else { n.dx = r1((+n.dx || 0) + dx); n.dy = r1((+n.dy || 0) + dy); }
 }
 function duplicate(){
@@ -604,7 +724,7 @@ function layer(front){
   run({t: "batch", ops: list.map(([id, it], i) => opUpd(id, it, {...it, ts: base + i}))});
 }
 function recolor(color){
-  const list = selItems().filter(([, it]) => it.kind !== "image"); if (!list.length) return;
+  const list = selItems().filter(([, it]) => it.kind !== "image" && it.kind !== "file"); if (!list.length) return;
   run({t: "batch", ops: list.map(([id, it]) => opUpd(id, it, {...it, color}))});
 }
 function deleteSel(){ const list = selItems(); if (list.length) run({t: "batch", ops: list.map(([id]) => opDel(id))}); }
@@ -743,7 +863,7 @@ const pressure = e => e.pointerType === "pen" ? Math.max(0.05, Math.round(e.pres
 
 svg.addEventListener("pointerdown", e => {
   if (!cls()) return;
-  if (e.target.closest?.("[data-link]")) return; // Knopf „… öffnen“: wird unten beim Klick geöffnet
+  if (e.target.closest?.("[data-link],[data-file]")) return; // Knopf „… öffnen“: wird unten beim Klick geöffnet
   svg.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
   if (ptrs.size === 2){ temp(null); const [a, b] = [...ptrs.values()]; act = {type: "pinch", d: dist(a, b), m: mid(a, b)}; return; }
@@ -755,7 +875,7 @@ svg.addEventListener("pointerdown", e => {
   // Griffe eines ausgewählten Textfelds/Arbeitsblatts funktionieren im Auswahl- und im Text-Werkzeug
   const h = e.target.dataset?.handle;
   if (h && sel.size === 1 && (tool === "select" || tool === "text")){ const id = [...sel][0], it = items.get(id); act = {type: h, id, it: {...it}, x0: w.x, y0: w.y, w0: it.kind === "text" ? textWidth(it) : 0, h0: bboxOf(id)?.height || 1}; return; }
-  if (e.button === 1 || tool === "hand" || spaceDown || (T.fingerPan && e.pointerType === "touch" && drawTool)){ act = {type: "pan", lx: e.clientX, ly: e.clientY}; return; }
+  if (ro || e.button === 1 || tool === "hand" || spaceDown || (T.fingerPan && e.pointerType === "touch" && drawTool)){ act = {type: "pan", lx: e.clientX, ly: e.clientY}; return; }
   const ts = Date.now();
   if (tool === "pen"){
     act = {type: "draw", it: {kind: "stroke", pts: [r1(w.x), r1(w.y)], pr: [pressure(e)], color: T.pen.color, w: T.pen.w, pen: T.pen.type, by: me, ts}}; temp(act.it);
@@ -888,7 +1008,7 @@ svg.addEventListener("wheel", e => {
 }, {passive: false});
 function eraseAt(cx, cy){
   const id = document.elementFromPoint(cx, cy)?.closest?.("#content [data-id]")?.dataset.id, it = items.get(id);
-  if (!it || it.kind === "image" || !mine(it)) return; // Arbeitsblätter nur über Lasso + Löschen
+  if (!it || it.kind === "image" || it.kind === "file" || !mine(it)) return; // Arbeitsblätter nur über Lasso + Löschen
   if (T.erase.mode === "hl" && !it.hl) return;
   const op = opDel(id); act?.ops?.push(op); applyOp(op, false); renderItems();
 }
@@ -991,7 +1111,7 @@ $("#opts").addEventListener("change", e => {
 });
 $("#opts").addEventListener("toggle", e => { if (e.target.classList?.contains("ann")) annOpen = e.target.open; }, true);
 $("#opts").addEventListener("keydown", e => { if (e.key === "Enter" && (e.target.dataset?.ann || e.target.dataset?.linkIn)) e.target.blur(); });
-svg.addEventListener("click", e => { const l = e.target.closest?.("[data-link]"); if (l) openLink(l.dataset.link); });
+svg.addEventListener("click", e => { const l = e.target.closest?.("[data-link]"); if (l) return openLink(l.dataset.link); const f = e.target.closest?.("[data-file]"); if (f) openFile(f.dataset.file); });
 $("#fingerPan").onchange = e => { T.fingerPan = e.target.checked; try { localStorage.setItem("kt-fingerPan", T.fingerPan ? "1" : ""); } catch {} };
 try { T.fingerPan = !!localStorage.getItem("kt-fingerPan"); $("#fingerPan").checked = T.fingerPan; } catch {}
 addEventListener("keydown", e => {
@@ -1061,12 +1181,12 @@ function restoreTools(){
 addEventListener("resize", () => { if (tools.classList.contains("moved")) placeTools(parseFloat(tools.style.left), parseFloat(tools.style.top)); });
 // Verlässt man das Vollbild mit Esc oder der Browser-Geste, geht auch die Tafel zurück in die normale Ansicht
 for (const ev of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, () => { if (!fsActive() && isFs()) setFs(false); });
-$("#bgSel").onchange = () => { const c = cls(); if (!c) return; setBg($("#bgSel").value); const {id, ...rest} = c; S.set("classes", cid, {...rest, bg: $("#bgSel").value}).catch(fail); };
+$("#bgSel").onchange = () => { const c = cls(); if (!c) return; setBg($("#bgSel").value); setClass({bg: $("#bgSel").value}).catch(fail); };
 const clearBtn = $("#clear");
 clearBtn.onclick = () => {
   if (!clearBtn.dataset.sure){ clearBtn.dataset.sure = 1; clearBtn.textContent = "Wirklich leeren?"; setTimeout(() => { delete clearBtn.dataset.sure; clearBtn.textContent = "Tafel leeren"; }, 3000); return; }
   delete clearBtn.dataset.sure; clearBtn.textContent = "Tafel leeren";
-  run({t: "batch", ops: [...items.keys()].map(opDel)}); toast("Tafel geleert. Rückgängig holt alles zurück.");
+  if (ro) return; run({t: "batch", ops: [...items.keys()].map(opDel)}); toast("Tafel geleert. Rückgängig holt alles zurück.");
 };
 async function clearBoard(){ const ids = [...items.keys()]; for (let i = 0; i < ids.length; i += 20) await Promise.all(ids.slice(i, i+20).map(id => S.del(itemsCol(), id))); }
 
@@ -1108,19 +1228,28 @@ async function filePages(file){
 }
 async function placeFiles(files, origin){
   if (!cls() || !files.length) return;
+  if (ro) return toast("Dieser Tag ist nur als Bild gespeichert.");
   toast("Dokument wird vorbereitet …");
-  let x = origin.x, n = 0; const ops = [];
+  let x = origin.x, n = 0, big = 0; const ops = [], board0 = cid + "/" + day;
   try {
-    for (const f of files) for (const p of await filePages(f)){
-      const iw = 600, ih = r1(600 * p.h / p.w);
-      ops.push(opAdd(uid(), {kind: "image", src: p.src, x: r1(x), y: r1(origin.y), iw, ih, by: me, ts: Date.now() + n}));
-      x += iw + 40; n++;
+    for (const f of files){
+      const printable = f.type === "application/pdf" || f.type.startsWith("image/"), pages = printable ? await filePages(f) : [];
+      // Das Original hängt nur die Lehrkraft an, Schüler legen wie bisher nur den Ausdruck auf die Tafel
+      if (teacher && f.size <= FILE_MAX) ops.push(opAdd(uid(), {...await storeFile(f), x: r1(x), y: r1(origin.y - 135), by: me, ts: Date.now() + n}));
+      else if (teacher) big++;
+      if (!pages.length) x += 250;
+      for (const p of pages){
+        const iw = 600, ih = r1(600 * p.h / p.w);
+        ops.push(opAdd(uid(), {kind: "image", src: p.src, x: r1(x), y: r1(origin.y), iw, ih, by: me, ts: Date.now() + n}));
+        x += iw + 40; n++;
+      }
     }
+    if (board0 !== cid + "/" + day) return toast("Tafel wurde gewechselt, bitte die Datei noch einmal auswählen.");
     run({t: "batch", ops});
-    toast(n === 1 ? "1 Seite auf die Tafel gelegt" : n + " Seiten auf die Tafel gelegt");
+    if (big) toast("Über 8 MB: Das Original wurde nicht angehängt."); else if (!n) toast("Datei auf die Tafel gelegt"); else toast(n === 1 ? "1 Seite auf die Tafel gelegt" : n + " Seiten auf die Tafel gelegt");
   } catch (err){ console.warn(err); toast("Datei konnte nicht gelesen werden."); }
 }
-function viewOrigin(){ const r = svg.getBoundingClientRect(); return toWorld(r.left + 40, r.top + 110); }
+function viewOrigin(){ const r = svg.getBoundingClientRect(); return toWorld(r.left + 40, r.top + 110 + (teacher ? 135 * cam.s : 0)); }
 $("#fileIn").onchange = e => { placeFiles([...e.target.files], viewOrigin()); e.target.value = ""; };
 $("#prepFiles").onchange = e => {
   const b = $("#content").getBBox(); placeFiles([...e.target.files], {x: b.width ? b.x + b.width + 80 : 0, y: 0}); e.target.value = "";
@@ -1128,9 +1257,13 @@ $("#prepFiles").onchange = e => {
 
 /* ================= Überschrift und Datum ================= */
 function renderHead(){
-  $("#topic").textContent = cls()?.plan?.thema || "Thema der Stunde";
-  $("#date").textContent = new Date().toLocaleDateString("de-DE", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+  const s = day && sessions.find(x => x.id === day), d = s ? new Date(s.datum + "T12:00") : new Date();
+  $("#topic").textContent = (s ? s.thema : cls()?.plan?.thema) || (s ? "ohne Thema" : "Thema der Stunde");
+  $("#date").textContent = isNaN(d) ? s.datum : d.toLocaleDateString("de-DE", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+  $("#dayBar").hidden = !day;
+  if (day) $("#dayInfo").textContent = `Archiv: ${$("#date").textContent}` + (ro ? " (nur als Bild gespeichert)" : ". Änderungen landen im Archiv, die Klasse sieht sie nicht.");
 }
+$("#dayLive").onclick = () => selectClass(cid);
 setInterval(renderHead, 60000);
 
 /* ================= Tafelbild als Bild (PNG für TaskCards, JPEG fürs Archiv) ================= */
@@ -1178,27 +1311,35 @@ function renderQr(){
 }
 
 /* ================= Vorbereiten ================= */
+let planKey = "";
+// Nächste Stunde laut Kalender, die nicht ausfällt; ohne eingetragene Termine einfach heute
+const nextLesson = () => (cls()?.termine || []).filter(d => d >= today() && !(cls().ausfall || []).includes(d)).sort()[0] || today();
 function renderPlan(){
-  const p = cls()?.plan || {};
-  ["thema","datum","ziele","ablauf"].forEach(k => { const el = $("#p-" + k); if (document.activeElement !== el) el.value = p[k] || (k === "datum" ? today() : ""); });
-  renderHead(); setBg(cls()?.bg || "none");
+  const p = cls()?.plan || {}, key = cid + JSON.stringify(p);
+  // Felder nur neu füllen, wenn sich der Plan geändert hat. Sonst würde z. B. ein Timer-Start angefangene Eingaben überschreiben
+  if (key !== planKey) ["thema","datum","ziele","ablauf"].forEach(k => { const el = $("#p-" + k); if (document.activeElement !== el) el.value = p[k] || (k === "datum" ? nextLesson() : ""); });
+  planKey = key; renderHead(); setBg(cls()?.bg || "none");
 }
 $("#prepForm").addEventListener("submit", e => {
   e.preventDefault(); const c = cls(); if (!c) return;
   const plan = {}; ["thema","datum","ziele","ablauf"].forEach(k => plan[k] = $("#p-" + k).value.trim());
-  const {id, ...rest} = c; S.set("classes", cid, {...rest, plan}).then(() => { toast("Plan gespeichert"); go("board"); }, fail);
+  setClass({plan}).then(() => { toast("Plan gespeichert"); go("board"); }, fail);
 });
 
 /* ================= Nachbereiten ================= */
 $("#postForm").addEventListener("submit", async e => {
   e.preventDefault(); const c = cls(); if (!c) return; const p = c.plan || {};
+  if (day) return S.set(sessCol(), day, {reflexion: $("#q-refl").value.trim(), hausaufgaben: $("#q-ha").value.trim()}, true).then(() => toast("Nachtrag gespeichert"), fail);
   try {
     const s = {datum: p.datum || today(), thema: p.thema || "", ziele: p.ziele || "", ablauf: p.ablauf || "",
       texte: [...items.values()].filter(i => i.kind === "text" && i.text).map(i => i.text),
       reflexion: $("#q-refl").value.trim(), hausaufgaben: $("#q-ha").value.trim(), naechste: $("#q-next").value.trim(),
-      bild: await exportImage(960, "image/jpeg"), elemente: items.size, ts: Date.now()};
-    await S.set(sessCol(), uid(), s);
-    const {id, ...rest} = c; await S.set("classes", cid, {...rest, plan: {thema: s.naechste, datum: "", ziele: "", ablauf: ""}});
+      bild: await exportImage(960, "image/jpeg"), elemente: items.size, kopie: true, ts: Date.now()};
+    // Erst alle Elemente kopieren, dann den Tag eintragen, erst danach leeren: Bricht etwas ab, ist nichts verloren
+    const sid = uid(), list = [...items.entries()];
+    for (let i = 0; i < list.length; i += 20) await Promise.all(list.slice(i, i + 20).map(([id, it]) => S.set(sessCol(), sid + "--" + id, {...it, of: sid})));
+    await S.set(sessCol(), sid, s);
+    await setClass({plan: {thema: s.naechste, datum: "", ziele: "", ablauf: ""}});
     if ($("#q-clear").checked){ await clearBoard(); hist.length = 0; redoStack.length = 0; syncUndo(); }
     $("#postForm").reset(); $("#q-clear").checked = true; toast("Stunde im Archiv gespeichert");
   } catch (err){ fail(err); }
@@ -1206,19 +1347,140 @@ $("#postForm").addEventListener("submit", async e => {
 function renderArchive(){
   const list = [...sessions].sort((a, b) => b.ts - a.ts);
   $("#export").hidden = !list.length;
-  $("#archive").innerHTML = list.length ? list.map(s => `<div class="sess"><img alt="Tafelbild" src="${String(s.bild || "").startsWith("data:image/jpeg") ? s.bild : ""}">
+  $("#archive").innerHTML = list.length ? list.map(s => `<div class="sess">${String(s.bild || "").startsWith("data:image/jpeg") ? `<img alt="Tafelbild" src="${s.bild}">` : `<p class="muted" style="margin:0">Automatisch archiviert, ${+s.elemente || 0} Elemente</p>`}
     <div><h2 style="font-size:18px;margin-bottom:4px">${esc(s.datum)} · ${esc(s.thema || "ohne Thema")}</h2>
     ${s.texte?.length ? `<p><b>Texte auf der Tafel:</b> ${s.texte.map(esc).join(" · ")}</p>` : ""}
     ${s.reflexion ? `<p><b>Reflexion:</b> ${esc(s.reflexion)}</p>` : ""}
     ${s.hausaufgaben ? `<p><b>Hausaufgaben:</b> ${esc(s.hausaufgaben)}</p>` : ""}
-    ${s.naechste ? `<p class="muted">Nächste Stunde: ${esc(s.naechste)}</p>` : ""}</div></div>`).join("")
+    ${s.naechste ? `<p class="muted">Nächste Stunde: ${esc(s.naechste)}</p>` : ""}<button data-day="${esc(s.id)}">Tafel öffnen</button></div></div>`).join("")
     : `<p class="muted">Noch keine Stunde dokumentiert.</p>`;
+}
+$("#archive").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b){ view = "board"; selectClass(cid, b.dataset.day); } });
+function renderPost(){ // Nachbereiten: für die aktuelle Tafel oder als Nachtrag zu einem archivierten Tag
+  const s = day && sessions.find(x => x.id === day);
+  $("#postTitle").textContent = s ? "Nachtrag zum " + s.datum.split("-").reverse().join(".") : "Stunde abschließen";
+  $("#postLive").hidden = !!s; $("#postBtn").textContent = s ? "Nachtrag speichern" : "Stunde dokumentieren";
+  $("#q-refl").value = s?.reflexion || ""; $("#q-ha").value = s?.hausaufgaben || "";
 }
 $("#export").onclick = () => {
   const md = `# Stundenarchiv ${cls()?.name || ""}\n\n` + [...sessions].sort((a, b) => a.ts - b.ts).map(s =>
     `## ${s.datum} – ${s.thema || "ohne Thema"}\n\n**Lernziele:** ${s.ziele || "–"}\n\n**Ablauf:**\n${s.ablauf || "–"}\n\n**Texte auf der Tafel:**\n${(s.texte || []).map(n => "- " + n.replace(/\n/g, " ")).join("\n") || "–"}\n\n**Reflexion:** ${s.reflexion || "–"}\n\n**Hausaufgaben:** ${s.hausaufgaben || "–"}\n`).join("\n");
   saveFile("Stundenarchiv-" + (cls()?.name || "Klasse").replace(/\W+/g, "_") + ".md", md);
 };
+
+/* ================= Kursliste: Kurse und Tage ================= */
+const TAB = ["#4a9bd9", "#1f4e8c", "#c22f7d", "#5b2d91", "#3c8d40", "#52b256", "#5cc0b3", "#d2322d"];
+const openK = new Set(), allDays = new Set(), days = new Map(), dayUn = new Map(); // aufgeklappte Kurse, "Ältere anzeigen", geladene Tage
+const jjmmtt = d => String(d || "").slice(2).replace(/-/g, "");
+// Tage eines Kurses erst laden, wenn er aufgeklappt oder gewählt wird. orderBy "datum" lässt die kopierten Elemente weg
+function watchDays(id){
+  if (!teacher || dayUn.has(id)) return;
+  dayUn.set(id, S.listen("classes/" + id + "/sessions", docs => {
+    days.set(id, docs.sort((a, b) => String(b.datum).localeCompare(String(a.datum)) || b.ts - a.ts));
+    if (id === cid){ sessions = days.get(id); renderArchive(); renderHead(); }
+    renderNav();
+  }, {orderBy: "datum"}));
+}
+function renderNav(){
+  if (student) return;
+  const wk = weekDays(0);
+  $("#tree").innerHTML = classes.map(c => {
+    const open = openK.has(c.id), aus = (c.ausfall || []).filter(d => wk.includes(d) && d >= today()).sort();
+    let h = `<div class="kurs"><button class="chev" data-tog="${esc(c.id)}" aria-expanded="${open}" aria-label="${esc(c.name)} ${open ? "zuklappen" : "aufklappen"}">${open ? "▾" : "▸"}</button><button class="nam" data-k="${esc(c.id)}">${esc(c.name)}${aus.length ? ` <small>Ausfall ${aus.map(wd).join(", ")}</small>` : ""}</button></div>`;
+    if (!open) return h;
+    const list = days.get(c.id) || [], shown = allDays.has(c.id) ? list : list.slice(0, 8), here = c.id === cid && view !== "ausfall";
+    h += `<button class="tag${here && !day ? " on" : ""}" data-k="${esc(c.id)}" style="--c:#2A473B"><i></i><span><b>${c.plan?.datum ? esc(jjmmtt(c.plan.datum)) : "Aktuell"}</b>${esc(c.plan?.thema || "")}</span></button>`;
+    h += shown.map((s, i) => `<button class="tag${here && day === s.id ? " on" : ""}" data-k="${esc(c.id)}" data-d="${esc(s.id)}" title="${esc(s.thema || "ohne Thema")}" style="--c:${TAB[(list.length - i) % TAB.length]}"><i></i><span><b>${esc(jjmmtt(s.datum))}</b>${esc(s.thema || "")}</span></button>`).join("");
+    if (list.length > shown.length) h += `<button class="mehr" data-all="${esc(c.id)}">${list.length - shown.length} ältere anzeigen</button>`;
+    return h;
+  }).join("");
+}
+$("#tree").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const {tog: t, k, d, all} = b.dataset;
+  if (all){ allDays.add(all); return renderNav(); }
+  if (t){ if (!openK.delete(t)){ openK.add(t); watchDays(t); } return renderNav(); }
+  if (view === "ausfall" || d) view = "board";
+  openK.add(k); selectClass(k, d || null);
+  if (innerWidth <= 900 || isFs()) setNav(false);
+});
+function setNav(on, keep){ document.body.classList.toggle("nav", on); if (keep) try { localStorage.setItem("kt-nav", on ? "1" : "0"); } catch {} }
+$("#navBtn").onclick = $("#fsNav").onclick = () => setNav(!document.body.classList.contains("nav"), !isFs());
+$("#navHide").onclick = () => setNav(false, !isFs());
+$("#ausBtn").onclick = () => { go("ausfall"); if (innerWidth <= 900) setNav(false); };
+
+/* ================= Ausfälle ================= */
+// Jeder Kurs hat zwei Listen mit Daten (JJJJ-MM-TT): "termine" (Stunden laut Kalender, trägt die geplante Aufgabe ein)
+// und "ausfall". scripts/tafel_vorbereiten.py bereitet an Ausfalltagen nichts vor.
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const wd = d => ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][new Date(d + "T12:00").getDay()];
+function weekDays(off){ // Montag bis Freitag der Woche; off = Wochen ab dieser Woche
+  const n = new Date(), mo = n.getDate() - (n.getDay() + 6) % 7 + 7 * off;
+  return [0, 1, 2, 3, 4].map(i => iso(new Date(n.getFullYear(), n.getMonth(), mo + i, 12)));
+}
+let ausOff = [5, 6, 0].includes(new Date().getDay()) ? 1 : 0; // ab Freitag geht es um die nächste Woche
+function ausDays(c, wk){ const t = (c.termine || []).filter(d => wk.includes(d)).sort(); return t.length ? t : wk; }
+function renderAusfall(){
+  const wk = weekDays(ausOff), de = d => d.slice(8) + "." + d.slice(5, 7) + ".";
+  $("#ausWoche").textContent = `${ausOff === 0 ? "Diese Woche" : ausOff === 1 ? "Nächste Woche" : "Woche"}, ${de(wk[0])} bis ${de(wk[4])}`;
+  $("#ausPrev").disabled = ausOff <= 0;
+  $("#ausList").innerHTML = classes.map(c => {
+    const ds = ausDays(c, wk), aus = c.ausfall || [], alle = ds.every(d => aus.includes(d));
+    return `<div class="aus"><span class="n">${esc(c.name)}</span>${ds.map(d => `<button data-c="${esc(c.id)}" data-d="${d}" class="${aus.includes(d) ? "on" : ""}" aria-pressed="${aus.includes(d)}">${wd(d)} ${de(d)}</button>`).join("")}${ds.length > 1 ? `<button data-c="${esc(c.id)}" data-d="${ds.join(" ")}" class="${alle ? "on" : ""}" aria-pressed="${alle}">Alle</button>` : ""}</div>`;
+  }).join("");
+}
+$("#ausPrev").onclick = () => { ausOff--; renderAusfall(); }; $("#ausNext").onclick = () => { ausOff++; renderAusfall(); };
+$("#ausList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const c = classes.find(x => x.id === b.dataset.c), ds = b.dataset.d.split(" "), set = new Set(c.ausfall || []), off = ds.every(d => set.has(d));
+  ds.forEach(d => off ? set.delete(d) : set.add(d));
+  S.set("classes", c.id, {ausfall: [...set].sort()}, true).then(() => toast(c.name + (off ? ": findet statt" : ": Ausfall gespeichert")), fail);
+});
+
+/* ================= Timer ================= */
+// Gespeichert wird nur der Endzeitpunkt am Kurs, nicht jede Sekunde. Jedes Gerät rechnet daraus selbst die Restzeit aus.
+// timer = {dauer, ende} läuft, {dauer, rest} pausiert, null = kein Timer (alles in Millisekunden)
+let actx = null, rang = null;
+const setTimer = t => setClass({timer: t}).catch(fail);
+function startTimer(min){
+  min = Math.min(180, Math.max(1, Math.round(+min) || 0)); $("#timerMenu").open = false;
+  try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {} // Ton muss durch einen Klick freigeschaltet werden
+  setTimer({dauer: min * 60000, ende: Date.now() + min * 60000, rest: null});
+}
+function gong(){
+  if (!actx) return;
+  [0, 0.45, 0.9].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + t; o.frequency.value = 880; g.gain.setValueAtTime(0.25, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.4); o.connect(g).connect(actx.destination); o.start(at); o.stop(at + 0.42); });
+}
+function tick(){
+  const t = !day && cls()?.timer, el = $("#timer"), left = t ? (t.ende ? t.ende - Date.now() : t.rest) : 0;
+  el.hidden = !t || left < -10 * 60000; // zehn Minuten nach Ablauf von selbst verschwinden
+  if (el.hidden) return;
+  const s = Math.max(0, Math.ceil(left / 1000)), done = s === 0;
+  el.querySelector(".t").textContent = done ? "Zeit ist um" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  el.querySelector(".bar div").style.width = Math.min(100, Math.max(0, left / t.dauer * 100)) + "%";
+  el.classList.toggle("last", !done && s <= 60); el.classList.toggle("done", done);
+  const p = el.querySelector("[data-tm=pause]"); p.hidden = done; p.textContent = t.ende ? "Pause" : "Weiter";
+  if (done && teacher && rang !== t.ende){ rang = t.ende; if (left > -3000) gong(); }
+}
+setInterval(tick, 250);
+$("#timerPre").innerHTML = [1, 3, 5, 10, 15, 20, 30, 45].map(m => `<button data-min="${m}">${m} Min.</button>`).join("");
+$("#timerPre").onclick = e => { const m = e.target.dataset.min; if (m) startTimer(m); };
+$("#timerGo").onclick = () => startTimer($("#timerMin").value);
+$("#timerMin").onkeydown = e => { if (e.key === "Enter") startTimer(e.target.value); };
+{
+  const el = $("#timer"); let d = null;
+  el.addEventListener("click", e => {
+    const a = e.target.dataset.tm, t = cls()?.timer; if (!a || !t) return;
+    if (a === "stop") return setTimer(null);
+    if (a === "pause") return setTimer(t.ende ? {...t, ende: null, rest: Math.max(1000, t.ende - Date.now())} : {...t, ende: Date.now() + t.rest, rest: null});
+    const add = 60000; // +1 Minute, auch nachdem die Zeit um ist
+    setTimer(t.ende ? {...t, dauer: t.dauer + add, ende: Math.max(t.ende, Date.now()) + add} : {...t, dauer: t.dauer + add, rest: t.rest + add});
+  });
+  // Verschieben: jedes Gerät für sich
+  el.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; e.preventDefault(); el.setPointerCapture(e.pointerId); d = {x: e.clientX - el.offsetLeft, y: e.clientY - el.offsetTop}; });
+  el.addEventListener("pointermove", e => { if (!d) return; Object.assign(el.style, {right: "auto", left: Math.max(0, Math.min(board.clientWidth - el.offsetWidth, e.clientX - d.x)) + "px", top: Math.max(0, Math.min(board.clientHeight - el.offsetHeight, e.clientY - d.y)) + "px"}); });
+  for (const ev of ["pointerup", "pointercancel"]) el.addEventListener(ev, () => d = null);
+}
 
 /* ================= Lerngruppen und Ansichten ================= */
 function renderTabs(){
@@ -1238,38 +1500,52 @@ $("#addForm").addEventListener("submit", e => {
 document.querySelectorAll("#views button").forEach(b => b.addEventListener("click", () => go(b.dataset.v)));
 function go(v){
   if (v !== "board" && isFs()) setFs(false);
-  view = v; const has = !!cls();
-  $("#v-empty").hidden = has || student;
+  if (day && (v === "prep" || v === "qr")){ view = v; return selectClass(cid); } // beides gehört zur aktuellen Tafel
+  view = v; const has = !!cls(), aus = v === "ausfall";
+  $("#v-ausfall").hidden = !aus; if (aus) renderAusfall();
+  $("#v-empty").hidden = has || student || aus;
   $("#v-nostu").hidden = has || !student || !started;
   ["board","prep","qr","post"].forEach(k => $("#v-" + k).hidden = !has || k !== v);
   $("#views").hidden = !has || student;
   document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  renderNav();
   if (v === "board") requestAnimationFrame(applyCam);
 }
-function selectClass(id){
-  if (id === cid && unI) return go(view);
+function selectClass(id, d = null){
+  if (id === cid && d === day && unI) return go(view);
   if (edit) closeEditor();
-  cid = id; unI?.(); unS?.(); unI = unS = null; items = new Map(); sessions = []; els.forEach(e => e.g.remove()); els.clear(); sel.clear();
+  unI?.(); unI = null; cid = id; day = d; ro = false; act = null; temp(null); items = new Map(); sessions = days.get(cid) || []; els.forEach(e => e.g.remove()); els.clear(); sel.clear();
   hist.length = 0; redoStack.length = 0; syncUndo();
   if (!student && cid) try { history.replaceState(null, "", "#klasse-" + cid); } catch {}
   renderTabs(); renderPlan(); renderQr();
   $("#title").textContent = student && cls() ? cls().name : "Klassentafel";
   if (!cls()) return go(view);
+  openK.add(cid); watchDays(cid); renderArchive(); renderPost(); tick();
+  const s = day && sessions.find(x => x.id === day);
+  if (s && !s.kopie){ showPicture(s); return go(view); }
   let first = true;
-  unI = S.listen(itemsCol(), docs => {
-    const live = new Map(docs.map(d => { const {id, ...r} = d; return [id, r]; }));
+  unI = S.listen(day ? sessCol() : itemsCol(), docs => {
+    const live = new Map(docs.map(x => { const {id, of, ...r} = x; return [of ? id.slice(of.length + 2) : id, r]; }));
     if (act?.type === "move") for (const [id] of act.orig) live.set(id, items.get(id)); // laufende Bewegung nicht überschreiben
     if ((act?.type === "img" || act?.type === "tw" || act?.type === "tc") && act.after) live.set(act.id, act.after);
     items = live; renderItems();
     if (first){ first = false; requestAnimationFrame(fitAll); }
-  });
-  unS = teacher ? S.listen(sessCol(), docs => { sessions = docs; renderArchive(); }) : null;
+  }, {where: day ? [["of", "==", day]] : [["kind", "in", KINDS]]});
   go(view);
+}
+// Tage, die vor der Tageskopie dokumentiert wurden, haben nur ein Bild
+async function showPicture(s){
+  ro = true; unI = () => {}; renderHead();
+  const img = new Image(); img.src = String(s.bild || ""); try { await img.decode(); } catch { return; }
+  if (day !== s.id) return;
+  items = new Map([["bild", {kind: "image", src: s.bild, x: 0, y: 0, iw: 1400, ih: r1(1400 * img.naturalHeight / img.naturalWidth), ts: 1}]]);
+  renderItems(); requestAnimationFrame(fitAll);
 }
 function route(){
   const h = decodeURIComponent(location.hash.slice(1));
   student = h.startsWith("schueler-"); document.body.classList.toggle("student", student);
   if (student){ view = "board"; teacher = false; }
+  if (h === "ausfall"){ view = "ausfall"; return null; }
   return h.replace(/^(schueler|klasse)-/, "") || null;
 }
 
@@ -1279,13 +1555,18 @@ let started = false;
 function boot(want){
   if (started) return; started = true;
   $("#v-login").hidden = true;
+  if (teacher){
+    $("#navBtn").hidden = false; $("#fileIn").removeAttribute("accept");
+    let nav = null; try { nav = localStorage.getItem("kt-nav"); } catch {}
+    setNav(innerWidth > 900 && nav !== "0");
+  }
   S.listen("classes", docs => {
     classes = docs.sort((a, b) => (a.ts || 0) - (b.ts || 0)); renderTabs();
     const target = cid && cls() ? cid : (want && classes.some(c => c.id === want) ? want : (student ? null : classes[0]?.id || null));
-    if (target !== cid) selectClass(target); else { renderPlan(); renderQr(); go(view); }
+    if (target !== cid) selectClass(target); else { renderPlan(); renderQr(); tick(); if (view === "ausfall") renderAusfall(); go(view); }
   });
 }
-function showLogin(){ ["empty","board","prep","qr","post"].forEach(k => $("#v-" + k).hidden = true); $("#views").hidden = true; $("#addForm").hidden = true; $("#classSel").hidden = true; $("#v-login").hidden = false; $("#status").textContent = ""; }
+function showLogin(){ ["empty","board","prep","qr","post","ausfall"].forEach(k => $("#v-" + k).hidden = true); setNav(false); $("#views").hidden = true; $("#addForm").hidden = true; $("#classSel").hidden = true; $("#v-login").hidden = false; $("#status").textContent = ""; }
 function start(){
   const want = route(); syncTools(); syncUndo(); renderHead();
   const cfg = window.KLASSENTAFEL_CONFIG;
@@ -1313,7 +1594,7 @@ function start(){
   });
   $("#logout").onclick = () => auth.signOut().then(() => location.reload());
 }
-addEventListener("hashchange", () => { const w = route(); if (w && w !== cid) selectClass(w); });
+addEventListener("hashchange", () => { const w = route(); if (view === "ausfall" && started) return go("ausfall"); if (w && w !== cid) selectClass(w); });
 new ResizeObserver(() => applyCam()).observe(board);
 start();
 }
