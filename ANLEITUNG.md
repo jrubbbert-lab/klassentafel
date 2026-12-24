@@ -82,6 +82,24 @@ Oben wählst du die Lerngruppe im Dropdown. Die Werkzeugleiste hat zwei Zeilen: 
 
 „Finger scrollt“ bedeutet: Auf dem iPad schreibt nur der Apple Pencil, der Finger verschiebt die Tafel.
 
+## Kursliste
+
+Links steht die Liste deiner Kurse, wie die Abschnitte in OneNote. Unter jedem Kurs kommt zuerst die aktuelle Tafel, darunter die archivierten Tage als JJMMTT mit Thema, die neuesten oben. ☰ im Kopf (im Vollbild „Kurse“ unten links) blendet sie ein und aus. Schüler sehen die Liste nicht.
+
+Ein archivierter Tag öffnet sich als richtige Tafel: Du kannst weiterschreiben und Dateien öffnen. Die Änderungen landen im Archiv, die Klasse sieht sie nicht. Unter „Nachbereiten“ trägst du für den geöffneten Tag Reflexion und Hausaufgaben nach. Stunden, die vor dieser Version dokumentiert wurden, gibt es nur als Bild.
+
+## Dateien
+
+„Dokument“ legt PDFs und Bilder als Ausdruck auf die Tafel. Darüber liegt das Dateisymbol mit „Öffnen ↗“ für das Original. Andere Dateien (Word, PowerPoint …) erscheinen nur als Symbol und werden beim Öffnen geladen. Auch Schüler können die Originale öffnen, also keine Lösungen auf die Tafel legen. Grenze: 8 MB pro Datei; darüber kommt nur der Ausdruck auf die Tafel. Der kostenlose Firebase-Speicher fasst insgesamt 1 GB.
+
+## Timer
+
+„Timer“ in der Werkzeugleiste: Zeit antippen oder Minuten eingeben. Er erscheint auf der Tafel und auf allen iPads der Klasse. Du kannst ihn verschieben, pausieren, um eine Minute verlängern und beenden. Die letzte Minute ist rot, am Ende ertönt auf deinem Gerät ein Ton.
+
+## Ausfälle
+
+„Ausfälle planen“ unter der Kursliste, direkt erreichbar unter https://jrubbbert-lab.github.io/klassentafel/#ausfall (auch auf dem Handy). Angetippte Tage fallen aus, für sie wird keine Tafel vorbereitet.
+
 ## Arbeitsblätter in Google Docs oder Slides öffnen
 
 Ein Ausdruck auf der Tafel ist ein Foto des Arbeitsblatts. Damit du und die Klasse trotzdem immer die aktuelle Fassung aus dem Klassenordner (Google Drive) erreicht, kann jeder Ausdruck einen Link zu seinem Google Doc oder seinen Google Slides tragen. Über dem Blatt erscheint dann der Knopf **„Google Docs öffnen ↗“** bzw. **„Google Slides öffnen ↗“**.
@@ -117,5 +135,7 @@ Eine geplante Aufgabe füllt die Tafel eine Stunde vor Unterrichtsbeginn: Thema,
 - Was du im Plan schon selbst eingetragen hast (z. B. „Thema der nächsten Stunde“ beim Nachbereiten), bleibt stehen.
 - Lernziele und Ablauf erscheinen als grüner und gelber Notizzettel links, die Arbeitsblätter daneben.
 - Die automatisch angelegten Elemente heißen `auto-JJMMTT-NN`. Ein zweiter Lauf am selben Tag ersetzt sie.
+
+Nach der Stunde legt `--archivieren` die Tafel als Tag ins Archiv und leert sie: Alle Elemente werden kopiert, die Kopien gezählt, erst dann verschwinden die Originale. Hat das nicht stattgefunden, holt es die nächste Vorbereitung nach. Mit `--ausfall`, `--termine` und `--status` pflegt die Aufgabe Ausfälle und Stunden; alle Aufrufe stehen am Anfang des Skripts.
 
 Einmalig einrichten: In den Projekteinstellungen der Cloud-Umgebung die Variablen `TAFEL_EMAIL` (deine Lehrer-E-Mail) und `TAFEL_PASSWORT` (dein Tafel-Passwort) anlegen. Die Aufgabe meldet sich damit wie du an. An den Regeln in Firebase ändert sich nichts.
